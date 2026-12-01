@@ -112,7 +112,9 @@ for rot in rots:
                 bad = [n['text'] for n in ns2 if AR.search(n['text']) and n['text'] not in ('العربية',) and len(n['text']) > 1]
                 check(not bad, f'{tag}: no Arabic text on settings page {k} in English mode {bad[:5]}')
         if lang == 'ar':
-            sh('shell', 'input', 'swipe', str(sw // 2), '500', str(sw // 2), '1500'); sh('shell', 'input', 'swipe', str(sw // 2), '500', str(sw // 2), '1500'); time.sleep(1)
+            for _k in range(8):   # scroll up until the language card is on screen
+                if find(dump(f'{out}/tmp.xml'), 'English'): break
+                sh('shell', 'input', 'swipe', str(sw // 2), '500', str(sw // 2), '1500'); time.sleep(1)
             if tap(dump(f'{out}/tmp.xml'), 'English'):
                 r = dump(f'{out}/{tag}-5-switched.xml'); shot(f'{out}/{tag}-5-switched.png')
                 check(find(r, 'Settings') is not None and find(r, 'Home') is not None, f'{tag}: choosing English in Settings switches the live UI to English')
@@ -132,7 +134,7 @@ def mixed_run(lang, name):
     r = wait_for(lambda r: find(r, name) is not None, f'{out}/tmp.xml', 20); shot(f'{out}/{tag}-shelves.png'); dump(f'{out}/{tag}-shelves.xml')
     nm = find(r, name)
     if not nm: check(False, f'{tag}: shelf name "{name}" visible on the Shelves screen'); return
-    below = [n for n in nodes(r) if n['text'] and n['text'] != name and nm['cy'] < n['cy'] < nm['cy'] + 130 and abs(n['x1'] - nm['x1']) < 400]
+    below = [n for n in nodes(r) if re.search(r'\d', n['text']) and n['text'] != name and nm['cy'] < n['cy'] < nm['cy'] + 130 and abs(n['x1'] - nm['x1']) < 400]
     cnt = min(below, key=lambda n: n['cy'] - nm['cy']) if below else None
     check(cnt is not None, f'{tag}: the book count sits under the shelf name')
     if cnt:
