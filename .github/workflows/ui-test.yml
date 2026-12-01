@@ -58,6 +58,8 @@ jobs:
             python3 tests/run_ui.py ${{ matrix.name }} ${{ matrix.rail }} ${{ matrix.rots }} out-${{ matrix.name }} || echo "UI_TEST_FAILED" > ui_failed
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: ui-${{ matrix.name }}, path: out-${{ matrix.name }} }
+        with:
+          name: ui-${{ matrix.name }}
+          path: out-${{ matrix.name }}
       - name: Fail if any assertion failed
         run: test ! -f ui_failed && cat out-${{ matrix.name }}/results.txt
