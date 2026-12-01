@@ -28,12 +28,13 @@ import java.util.concurrent.Executors;
 
 /** Unified list of highlights/notes and bookmarks: for one book (extra "book") or for all books. */
 public class NotesActivity extends Activity {
+    @Override protected void attachBaseContext(android.content.Context b) { super.attachBaseContext(U.wrap(b)); }
     private Db db;
     private long bookId;
     private FrameLayout segw;
     private void buildSeg() {
         segw.removeAllViews();
-        segw.addView(U.seg(this, new String[]{"التمييزات والملاحظات", "العلامات"}, tab, new U.IntCb() { public void on(int i) { tab = i; buildSeg(); fill(); } }));
+        segw.addView(U.seg(this, new String[]{U.s(R.string.s002), U.s(R.string.s001)}, tab, new U.IntCb() { public void on(int i) { tab = i; buildSeg(); fill(); } }));
     }
     private int tab = 0;   // 0 highlights and notes, 1 bookmarks
     private LinearLayout list;
@@ -45,7 +46,7 @@ public class NotesActivity extends Activity {
     private int dp(float v) { return U.dp(this, v); }
 
     @Override protected void onCreate(Bundle b) {
-        super.onCreate(b);
+        super.onCreate(b); U.orient(this);
         U.init(this); U.bars(this);
         db = new Db(this);
         bookId = getIntent().getLongExtra("book", -1);
@@ -64,14 +65,14 @@ public class NotesActivity extends Activity {
         boolean hasEx = books.get(bookId) != null;
         if (hasEx) {
             ImageView ex = U.icon(this, R.drawable.ic_export, U.INK, 48, 12, 0);
-            ex.setContentDescription("تصدير نسخة بالتمييزات والعلامات");
+            ex.setContentDescription(U.s(R.string.s253));
             ex.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { ExportHelper.start(NotesActivity.this, books.get(bookId)); } });
             if (ls) ex.setBackground(U.round(U.CARD, 24, this));
             h.addView(ex, new FrameLayout.LayoutParams(dp(48), dp(48), Gravity.END | Gravity.CENTER_VERTICAL));
         }
         TextView t = new TextView(this);
         Db.Book bk = books.get(bookId);
-        t.setText(bk != null ? "ملاحظات " + U.disp(bk.name) : "ملاحظاتي وعلاماتي");
+        t.setText(bk != null ? U.f(R.string.notes_of, U.disp(bk.name)) : U.s(R.string.s255));
         t.setTextSize(bk != null ? 18 : 22); t.setTypeface(Typeface.DEFAULT_BOLD); t.setTextColor(U.INK);
         t.setGravity(Gravity.CENTER); t.setSingleLine(true); t.setEllipsize(android.text.TextUtils.TruncateAt.END);
         FrameLayout.LayoutParams tp = new FrameLayout.LayoutParams(-1, dp(52), Gravity.CENTER);
@@ -109,7 +110,7 @@ public class NotesActivity extends Activity {
             svp.topMargin = -hd; h.setTranslationZ(dp(4));
         }
         root.addView(sv, svp);
-        setContentView(root);
+        setContentView(U.center(this, root));
         U.rtl(getWindow().getDecorView());
         cacheDir = new java.io.File(getCacheDir(), "thumbs");
         fill();
@@ -140,7 +141,7 @@ public class NotesActivity extends Activity {
         }
         if (!any) {
             TextView e = new TextView(this);
-            e.setText(tab == 0 ? "لا توجد تمييزات بعد.\nداخل القراءة: اضغط مطولًا على الصفحة ثم اسحب لتحديد منطقة." : "لا توجد علامات بعد.\nداخل القراءة: اضغط أيقونة العلامة في الشريط العلوي.");
+            e.setText(tab == 0 ? U.s(R.string.s256) : U.s(R.string.s257));
             e.setTextColor(U.MUTED); e.setTextSize(15); e.setGravity(Gravity.CENTER); e.setLineSpacing(0, 1.25f);
             e.setPadding(dp(30), dp(80), dp(30), 0);
             list.addView(e);
@@ -163,7 +164,7 @@ public class NotesActivity extends Activity {
         LinearLayout r = new LinearLayout(this);
         r.setGravity(Gravity.CENTER_VERTICAL);
         r.setBackground(U.round(U.CARD, 22, this));
-        r.setPadding(dp(10), dp(10), dp(6), dp(10));
+        r.setPaddingRelative(dp(6), dp(10), dp(10), dp(10));
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
         lp.bottomMargin = dp(10);
         r.setLayoutParams(lp);
@@ -189,13 +190,13 @@ public class NotesActivity extends Activity {
         dot.setBackground(dg);
         top.addView(dot, new LinearLayout.LayoutParams(dp(12), dp(12)));
         TextView pg = new TextView(this);
-        pg.setText("صفحة " + (a.page + 1) + " · " + when(a.ts)); pg.setTextSize(12); pg.setTextColor(U.MUTED);
+        pg.setText(U.f(R.string.page_n, a.page + 1) + " · " + when(a.ts)); pg.setTextSize(12); pg.setTextColor(U.MUTED);
         LinearLayout.LayoutParams pp = new LinearLayout.LayoutParams(-2, -2); pp.setMarginStart(dp(6));
         top.addView(pg, pp);
         tx.addView(top);
         TextView n = new TextView(this);
         boolean has = a.note != null && !a.note.isEmpty();
-        n.setText(has ? a.note : "تمييز بدون ملاحظة"); n.setTextSize(has ? 15 : 13); n.setTextColor(has ? U.INK : U.MUTED);
+        n.setText(has ? a.note : U.s(R.string.s258)); n.setTextSize(has ? 15 : 13); n.setTextColor(has ? U.INK : U.MUTED);
         n.setMaxLines(2); n.setEllipsize(android.text.TextUtils.TruncateAt.END); n.setGravity(Gravity.START);
         n.setTextDirection(View.TEXT_DIRECTION_ANY_RTL);
         LinearLayout.LayoutParams np = new LinearLayout.LayoutParams(-1, -2); np.topMargin = dp(4);
@@ -204,13 +205,13 @@ public class NotesActivity extends Activity {
         r.addView(tx, tp);
         ImageView del = U.icon(this, R.drawable.ic_delete, U.MUTED, 40, 9, 0);
         del.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) {
-            confirm("حذف هذا التمييز؟", new Runnable() { public void run() { db.deleteAnnot(a.id); fill(); } }); } });
+            confirm(U.s(R.string.s259), new Runnable() { public void run() { db.deleteAnnot(a.id); fill(); } }); } });
         r.addView(del);
         r.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { jump(a.book, a.page); } });
         return swipe(r, new Runnable() { public void run() {
-            confirm("حذف هذا التمييز؟", new Runnable() { public void run() { db.deleteAnnot(a.id); Backup.auto(NotesActivity.this, db); fill(); } }); } },
+            confirm(U.s(R.string.s259), new Runnable() { public void run() { db.deleteAnnot(a.id); Backup.auto(NotesActivity.this, db); fill(); } }); } },
             new Runnable() { public void run() {
-            U.textDialog(NotesActivity.this, "ملاحظة التمييز", "أضف ملاحظة (اختياري)", a.note == null ? "" : a.note, true, new U.StrCb() { public void on(String s) {
+            U.textDialog(NotesActivity.this, U.s(R.string.s260), U.s(R.string.s261), a.note == null ? "" : a.note, true, new U.StrCb() { public void on(String s) {
                 db.updateAnnot(a.id, a.color, s); Backup.auto(NotesActivity.this, db); fill(); } }); } });
     }
 
@@ -227,26 +228,26 @@ public class NotesActivity extends Activity {
         LinearLayout tx = new LinearLayout(this);
         tx.setOrientation(LinearLayout.VERTICAL);
         TextView a = new TextView(this);
-        a.setText(m.name.isEmpty() ? "صفحة " + (m.page + 1) : m.name); a.setTextSize(16); a.setTypeface(Typeface.DEFAULT_BOLD); a.setTextColor(U.INK); a.setGravity(Gravity.START);
+        a.setText(m.name.isEmpty() ? U.f(R.string.page_n, m.page + 1) : m.name); a.setTextSize(16); a.setTypeface(Typeface.DEFAULT_BOLD); a.setTextColor(U.INK); a.setGravity(Gravity.START);
         tx.addView(a);
         TextView d = new TextView(this);
-        d.setText((m.name.isEmpty() ? "" : "صفحة " + (m.page + 1) + " · ") + when(m.ts)); d.setTextSize(12); d.setTextColor(U.MUTED); d.setGravity(Gravity.START);
+        d.setText((m.name.isEmpty() ? "" : U.f(R.string.page_n, m.page + 1) + " · ") + when(m.ts)); d.setTextSize(12); d.setTextColor(U.MUTED); d.setGravity(Gravity.START);
         tx.addView(d);
         LinearLayout.LayoutParams tp = new LinearLayout.LayoutParams(0, -2, 1); tp.setMarginStart(dp(12));
         r.addView(tx, tp);
         ImageView ed = U.icon(this, R.drawable.ic_edit, U.MUTED, 40, 9, 0);
         ed.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) {
-            U.nameDialog(NotesActivity.this, "اسم العلامة", m.name, new U.StrCb() { public void on(String s) { db.renameBookmark(m.id, s); Backup.auto(NotesActivity.this, db); fill(); } }); } });
+            U.nameDialog(NotesActivity.this, U.s(R.string.s262), m.name, new U.StrCb() { public void on(String s) { db.renameBookmark(m.id, s); Backup.auto(NotesActivity.this, db); fill(); } }); } });
         r.addView(ed);
         ImageView del = U.icon(this, R.drawable.ic_delete, U.MUTED, 40, 9, 0);
         del.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) {
-            confirm("حذف هذه العلامة؟", new Runnable() { public void run() { db.removeBookmarkId(m.id); fill(); } }); } });
+            confirm(U.s(R.string.s263), new Runnable() { public void run() { db.removeBookmarkId(m.id); fill(); } }); } });
         r.addView(del);
         r.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { jump(m.book, m.page); } });
         return swipe(r, new Runnable() { public void run() {
-            confirm("حذف هذه العلامة؟", new Runnable() { public void run() { db.removeBookmarkId(m.id); Backup.auto(NotesActivity.this, db); fill(); } }); } },
+            confirm(U.s(R.string.s263), new Runnable() { public void run() { db.removeBookmarkId(m.id); Backup.auto(NotesActivity.this, db); fill(); } }); } },
             new Runnable() { public void run() {
-            U.nameDialog(NotesActivity.this, "اسم العلامة", m.name, new U.StrCb() { public void on(String s) { db.renameBookmark(m.id, s); Backup.auto(NotesActivity.this, db); fill(); } }); } });
+            U.nameDialog(NotesActivity.this, U.s(R.string.s262), m.name, new U.StrCb() { public void on(String s) { db.renameBookmark(m.id, s); Backup.auto(NotesActivity.this, db); fill(); } }); } });
     }
 
     /** swipe right (physical) = delete, swipe left = edit; the action runs on release past 35% of the width */
@@ -322,8 +323,8 @@ public class NotesActivity extends Activity {
 
     private void confirm(String msg, final Runnable yes) {
         AlertDialog d = new AlertDialog.Builder(this, U.dialogTheme()).setTitle(msg)
-                .setPositiveButton("حذف", new android.content.DialogInterface.OnClickListener() { @Override public void onClick(android.content.DialogInterface di, int w) { yes.run(); } })
-                .setNegativeButton("إلغاء", null).create();
+                .setPositiveButton(U.s(R.string.s207), new android.content.DialogInterface.OnClickListener() { @Override public void onClick(android.content.DialogInterface di, int w) { yes.run(); } })
+                .setNegativeButton(U.s(R.string.s012), null).create();
         d.show(); U.rtlDialog(d);
     }
 

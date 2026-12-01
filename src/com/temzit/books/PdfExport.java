@@ -639,7 +639,7 @@ final class PdfExport {
         an.put("CA", 0.45);
         an.put("F", 4L);
         if (h.note != null && !h.note.isEmpty()) an.put("Contents", text(h.note));
-        an.put("T", text("قارئ الكتب"));
+        an.put("T", text(U.s(R.string.s264)));
         an.put("M", new Str(pdfDate(now).getBytes(java.nio.charset.StandardCharsets.ISO_8859_1)));
         LinkedHashMap<String, Object> apd = D(); apd.put("N", new Ref(apNum, 0));
         an.put("AP", apd);
@@ -662,7 +662,7 @@ final class PdfExport {
         for (int i = 0; i < n; i++) {
             LinkedHashMap<String, Object> c = D();
             Mk m = marks.get(i);
-            c.put("Title", text(m.name == null || m.name.isEmpty() ? "صفحة " + (m.page + 1) : m.name));
+            c.put("Title", text(m.name == null || m.name.isEmpty() ? U.f(R.string.page_n, m.page + 1) : m.name));
             c.put("Parent", new Ref(groupNum, 0));
             if (i > 0) c.put("Prev", new Ref(firstChild + i - 1, 0));
             if (i < n - 1) c.put("Next", new Ref(firstChild + i + 1, 0));

@@ -31,12 +31,12 @@ final class ExportHelper {
     private static final Handler H = new Handler(Looper.getMainLooper());
 
     static void start(Activity a, Db.Book book) {
-        if (running) { Toast.makeText(a, "التصدير جارٍ الآن", Toast.LENGTH_SHORT).show(); return; }
+        if (running) { Toast.makeText(a, U.s(R.string.s005), Toast.LENGTH_SHORT).show(); return; }
         Db db = new Db(a);
         boolean none;
         try { none = db.annots(book.id).isEmpty() && db.bookmarks(book.id).isEmpty(); } finally { db.close(); }
         if (none) {
-            Toast.makeText(a, "لا توجد تمييزات أو علامات لتصديرها", Toast.LENGTH_LONG).show();
+            Toast.makeText(a, U.s(R.string.s006), Toast.LENGTH_LONG).show();
             return;
         }
         pending = book;
@@ -45,9 +45,9 @@ final class ExportHelper {
         i.setType("application/pdf");
         String n = U.disp(book.name).replaceAll("[\\\\/:*?\"<>|]", " ").trim();
         if (n.toLowerCase().endsWith(".pdf")) n = n.substring(0, n.length() - 4);
-        i.putExtra(Intent.EXTRA_TITLE, n + " (بالتمييزات).pdf");
+        i.putExtra(Intent.EXTRA_TITLE, n + U.s(R.string.s007));
         try { a.startActivityForResult(i, REQ); }
-        catch (Exception e) { Toast.makeText(a, "تعذر فتح نافذة الحفظ", Toast.LENGTH_LONG).show(); }
+        catch (Exception e) { Toast.makeText(a, U.s(R.string.s008), Toast.LENGTH_LONG).show(); }
     }
 
     /** Returns true if the result was ours. */
@@ -61,7 +61,7 @@ final class ExportHelper {
 
     private static void run(final Activity a, final Db.Book book, final Uri dst) {
         // never write into the book itself (that would destroy the original)
-        if (dst.toString().equals(book.uri)) { Toast.makeText(a, "اختر اسمًا أو مكانًا مختلفًا عن الملف الأصلي", Toast.LENGTH_LONG).show(); return; }
+        if (dst.toString().equals(book.uri)) { Toast.makeText(a, U.s(R.string.s009), Toast.LENGTH_LONG).show(); return; }
         Db db = new Db(a);
         List<Db.Annot> an; List<Db.Mark> mk;
         try { an = db.annots(book.id); mk = db.bookmarks(book.id); } finally { db.close(); }
@@ -84,7 +84,7 @@ final class ExportHelper {
         int p = U.dp(a, 22);
         box.setPadding(p, U.dp(a, 8), p, 0);
         final TextView msg = new TextView(a);
-        msg.setText("جارٍ تجهيز النسخة…"); msg.setTextSize(15); msg.setTextColor(U.INK);
+        msg.setText(U.s(R.string.s010)); msg.setTextSize(15); msg.setTextColor(U.INK);
         box.addView(msg);
         final ProgressBar pb = new ProgressBar(a, null, android.R.attr.progressBarStyleHorizontal);
         pb.setMax(1000);
@@ -92,8 +92,8 @@ final class ExportHelper {
         pp.topMargin = U.dp(a, 16);
         box.addView(pb, pp);
         final AlertDialog pd = new AlertDialog.Builder(a, U.dialogTheme())
-                .setTitle("تصدير نسخة").setView(box).setCancelable(false)
-                .setNegativeButton("إلغاء", new DialogInterface.OnClickListener() {
+                .setTitle(U.s(R.string.s011)).setView(box).setCancelable(false)
+                .setNegativeButton(U.s(R.string.s012), new DialogInterface.OnClickListener() {
                     @Override public void onClick(DialogInterface di, int w) { cancel = true; } }).create();
         pd.show(); U.rtlDialog(pd);
 
@@ -114,14 +114,14 @@ final class ExportHelper {
                         FileInputStream in = new FileInputStream(pfd.getFileDescriptor());
                         OutputStream os = a.getContentResolver().openOutputStream(dst, "wt");
                         if (os == null) throw new java.io.IOException("no output");
-                        try { PdfExport.incremental(PdfExport.channelSrc(in.getChannel()), os, hls, mks, "العلامات", pr); os.flush(); }
+                        try { PdfExport.incremental(PdfExport.channelSrc(in.getChannel()), os, hls, mks, U.s(R.string.s001), pr); os.flush(); }
                         finally { os.close(); }
                     } finally { try { pfd.close(); } catch (Exception ignore) { } }
                 } catch (PdfExport.Cancelled c) { throw c;
                 } catch (final Exception e) {
                     if (cancel) throw new PdfExport.Cancelled();
                     fallback = true;
-                    H.post(new Runnable() { @Override public void run() { msg.setText("الملف لا يقبل الإضافة المباشرة، سيُحوَّل إلى صور مع التمييزات…"); } });
+                    H.post(new Runnable() { @Override public void run() { msg.setText(U.s(R.string.s013)); } });
                     imageFallback(a, book, dst, hls, mks, pr);
                 }
             } catch (PdfExport.Cancelled c) { outcome = "cancel";
@@ -132,8 +132,8 @@ final class ExportHelper {
             H.post(new Runnable() { @Override public void run() {
                 try { pd.dismiss(); } catch (Exception ignore) { }
                 if (a.isFinishing()) return;
-                if (oc.equals("cancel")) { Toast.makeText(a, "أُلغي التصدير", Toast.LENGTH_SHORT).show(); return; }
-                if (oc.equals("fail")) { Toast.makeText(a, "تعذر التصدير", Toast.LENGTH_LONG).show(); return; }
+                if (oc.equals("cancel")) { Toast.makeText(a, U.s(R.string.s014), Toast.LENGTH_SHORT).show(); return; }
+                if (oc.equals("fail")) { Toast.makeText(a, U.s(R.string.s015), Toast.LENGTH_LONG).show(); return; }
                 done(a, dst, fb);
             } });
         } }).start();
@@ -163,24 +163,24 @@ final class ExportHelper {
             };
             OutputStream os = a.getContentResolver().openOutputStream(dst, "wt");
             if (os == null) throw new java.io.IOException("no output");
-            try { PdfExport.imagePdf(ps, os, hls, mks, "العلامات", pr); os.flush(); } finally { os.close(); }
+            try { PdfExport.imagePdf(ps, os, hls, mks, U.s(R.string.s001), pr); os.flush(); } finally { os.close(); }
         } finally { try { r.close(); } catch (Exception ignore) { } try { pfd.close(); } catch (Exception ignore) { } }
     }
 
     private static void done(final Activity a, final Uri dst, boolean fallback) {
-        String t = "حُفظت النسخة الجديدة. الملف الأصلي لم يتغير.";
-        if (fallback) t += "\n\nتنبيه: حُوِّلت الصفحات إلى صور، فلا يمكن تحديد النص في هذه النسخة وقد يكبر حجمها.";
+        String t = U.s(R.string.s016);
+        if (fallback) t += U.s(R.string.s017);
         AlertDialog d = new AlertDialog.Builder(a, U.dialogTheme())
-                .setTitle("تم التصدير").setMessage(t)
-                .setPositiveButton("مشاركة", new DialogInterface.OnClickListener() {
+                .setTitle(U.s(R.string.s018)).setMessage(t)
+                .setPositiveButton(U.s(R.string.s019), new DialogInterface.OnClickListener() {
                     @Override public void onClick(DialogInterface di, int w) {
                         Intent s = new Intent(Intent.ACTION_SEND);
                         s.setType("application/pdf");
                         s.putExtra(Intent.EXTRA_STREAM, dst);
                         s.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-                        try { a.startActivity(Intent.createChooser(s, "مشاركة")); } catch (Exception e) { }
+                        try { a.startActivity(Intent.createChooser(s, U.s(R.string.s019))); } catch (Exception e) { }
                     } })
-                .setNegativeButton("حسنًا", null).create();
+                .setNegativeButton(U.s(R.string.s020), null).create();
         d.show(); U.rtlDialog(d);
     }
 
@@ -188,11 +188,11 @@ final class ExportHelper {
     static final int REQ_ALL = 92, REQ_NOTED = 93;
 
     static void pickFolder(Activity a, int req) {
-        if (running) { Toast.makeText(a, "التصدير جارٍ الآن", Toast.LENGTH_SHORT).show(); return; }
+        if (running) { Toast.makeText(a, U.s(R.string.s005), Toast.LENGTH_SHORT).show(); return; }
         Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE);
         i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
         try { a.startActivityForResult(i, req); }
-        catch (Exception e) { Toast.makeText(a, "لا يوجد تطبيق لاختيار المجلدات", Toast.LENGTH_LONG).show(); }
+        catch (Exception e) { Toast.makeText(a, U.s(R.string.s021), Toast.LENGTH_LONG).show(); }
     }
 
     static boolean onFolderResult(final Activity a, int req, int res, Intent data) {
@@ -204,7 +204,7 @@ final class ExportHelper {
 
     private static String safeName(String n) {
         n = n.replaceAll("[\\\\/:*?\"<>|]", " ").replaceAll("\\s+", " ").trim();
-        if (n.isEmpty()) n = "كتاب";
+        if (n.isEmpty()) n = U.s(R.string.s022);
         if (n.length() > 100) n = n.substring(0, 100).trim();
         return n;
     }
@@ -229,7 +229,7 @@ final class ExportHelper {
                 books.add(b); hmap.put(b.id, hl); mmap.put(b.id, mk);
             }
         } finally { db.close(); }
-        if (books.isEmpty()) { Toast.makeText(a, noted ? "لا توجد كتب فيها تمييزات أو علامات" : "المكتبة فارغة", Toast.LENGTH_LONG).show(); return; }
+        if (books.isEmpty()) { Toast.makeText(a, noted ? U.s(R.string.s023) : U.s(R.string.s024), Toast.LENGTH_LONG).show(); return; }
 
         cancel = false; running = true;
         LinearLayout box = new LinearLayout(a);
@@ -237,7 +237,7 @@ final class ExportHelper {
         int p = U.dp(a, 22);
         box.setPadding(p, U.dp(a, 8), p, 0);
         final TextView msg = new TextView(a);
-        msg.setText("جارٍ التجهيز…"); msg.setTextSize(15); msg.setTextColor(U.INK);
+        msg.setText(U.s(R.string.s025)); msg.setTextSize(15); msg.setTextColor(U.INK);
         box.addView(msg);
         final ProgressBar pb = new ProgressBar(a, null, android.R.attr.progressBarStyleHorizontal);
         pb.setMax(books.size());
@@ -245,8 +245,8 @@ final class ExportHelper {
         pp.topMargin = U.dp(a, 16);
         box.addView(pb, pp);
         final AlertDialog pd = new AlertDialog.Builder(a, U.dialogTheme())
-                .setTitle(noted ? "تصدير الكتب ذات التمييزات والعلامات" : "تصدير كل الكتب").setView(box).setCancelable(false)
-                .setNegativeButton("إلغاء", new DialogInterface.OnClickListener() {
+                .setTitle(noted ? U.s(R.string.s026) : U.s(R.string.s027)).setView(box).setCancelable(false)
+                .setNegativeButton(U.s(R.string.s012), new DialogInterface.OnClickListener() {
                     @Override public void onClick(DialogInterface di, int w) { cancel = true; } }).create();
         pd.show(); U.rtlDialog(pd);
 
@@ -256,7 +256,7 @@ final class ExportHelper {
                 android.content.ContentResolver cr = a.getContentResolver();
                 Uri root = android.provider.DocumentsContract.buildDocumentUriUsingTree(tree, android.provider.DocumentsContract.getTreeDocumentId(tree));
                 String stamp = new java.text.SimpleDateFormat("yyyy-MM-dd HH-mm", java.util.Locale.US).format(new java.util.Date());
-                folderName = (noted ? "مكتبة - كتب بالتمييزات " : "مكتبة - كل الكتب ") + stamp;
+                folderName = (noted ? U.s(R.string.s028) : U.s(R.string.s029)) + stamp;
                 Uri dir = android.provider.DocumentsContract.createDocument(cr, root, android.provider.DocumentsContract.Document.MIME_TYPE_DIR, folderName);
                 if (dir == null) throw new java.io.IOException("no folder");
                 java.util.HashSet<String> used = new java.util.HashSet<>();
@@ -285,7 +285,7 @@ final class ExportHelper {
                             try {
                                 ParcelFileDescriptor pfd = ReaderActivity.open(a, b.uri);
                                 try (FileInputStream in = new FileInputStream(pfd.getFileDescriptor()); OutputStream os = cr.openOutputStream(out, "wt")) {
-                                    PdfExport.incremental(PdfExport.channelSrc(in.getChannel()), os, hmap.get(b.id), mmap.get(b.id), "العلامات", pr);
+                                    PdfExport.incremental(PdfExport.channelSrc(in.getChannel()), os, hmap.get(b.id), mmap.get(b.id), U.s(R.string.s001), pr);
                                 } finally { try { pfd.close(); } catch (Exception ignore) { } }
                             } catch (PdfExport.Cancelled c) { throw c;
                             } catch (Exception e) {
@@ -310,13 +310,13 @@ final class ExportHelper {
             H.post(new Runnable() { @Override public void run() {
                 try { pd.dismiss(); } catch (Exception ignore) { }
                 if (a.isFinishing()) return;
-                String t = "صُدِّر " + fok + " من " + books.size() + " كتاب إلى المجلد:\n" + fn;
-                if (fst) t += "\n\nأُوقف التصدير قبل الانتهاء.";
-                if (ffb > 0) t += "\n\n" + ffb + " كتاب حُوِّل إلى صور مع التمييزات لأن ملفه لا يقبل الإضافة المباشرة (لا يمكن تحديد النص فيه).";
-                if (fbad > 0) t += "\n\nتعذر تصدير " + fbad + " كتاب (الملف غير موجود أو لا يمكن قراءته).";
-                if (!noted) t += "\n\nالنسخ مطابقة للملفات الأصلية.";
-                AlertDialog d = new AlertDialog.Builder(a, U.dialogTheme()).setTitle(fok == 0 ? "تعذر التصدير" : "تم التصدير").setMessage(t)
-                        .setPositiveButton("حسنًا", null).create();
+                String t = U.f(R.string.exp_done, fok, books.size(), fn);
+                if (fst) t += U.s(R.string.s033);
+                if (ffb > 0) t += "\n\n" + U.q(R.plurals.exp_img, ffb);
+                if (fbad > 0) t += "\n\n" + U.q(R.plurals.exp_bad, fbad);
+                if (!noted) t += U.s(R.string.s037);
+                AlertDialog d = new AlertDialog.Builder(a, U.dialogTheme()).setTitle(fok == 0 ? U.s(R.string.s015) : U.s(R.string.s018)).setMessage(t)
+                        .setPositiveButton(U.s(R.string.s020), null).create();
                 d.show(); U.rtlDialog(d);
             } });
         } }).start();

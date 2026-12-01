@@ -20,6 +20,7 @@ import java.util.List;
 
 /** Daily goal, streak and totals for today, this week, this year, and finished books. */
 public class StatsActivity extends Activity {
+    @Override protected void attachBaseContext(android.content.Context b) { super.attachBaseContext(U.wrap(b)); }
     private Db db;
     private LinearLayout col;
     private int metric;   // 0 pages, 1 minutes
@@ -29,7 +30,7 @@ public class StatsActivity extends Activity {
     @Override protected void onDestroy() { super.onDestroy(); try { db.close(); } catch (Throwable t) { } }
 
     @Override protected void onCreate(Bundle b) {
-        super.onCreate(b);
+        super.onCreate(b); U.orient(this);
         U.init(this); U.bars(this);
         db = new Db(this);
         metric = Stats.goalType(this);
@@ -43,7 +44,7 @@ public class StatsActivity extends Activity {
         back.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { finish(); } });
         h.addView(back, new FrameLayout.LayoutParams(dp(48), dp(48), Gravity.START | Gravity.CENTER_VERTICAL));
         TextView t = new TextView(this);
-        t.setText("إحصاءات القراءة"); t.setTextSize(22); t.setTypeface(Typeface.DEFAULT_BOLD); t.setTextColor(U.INK); t.setGravity(Gravity.CENTER);
+        t.setText(U.s(R.string.s281)); t.setTextSize(22); t.setTypeface(Typeface.DEFAULT_BOLD); t.setTextColor(U.INK); t.setGravity(Gravity.CENTER);
         FrameLayout.LayoutParams tp = new FrameLayout.LayoutParams(-1, dp(ls ? 44 : 52), Gravity.CENTER);
         tp.setMargins(dp(64), 0, dp(64), 0);
         if (ls) {
@@ -64,7 +65,7 @@ public class StatsActivity extends Activity {
         LinearLayout.LayoutParams svp = new LinearLayout.LayoutParams(-1, 0, 1);
         if (ls) { int hd = dp(56); sv.setPadding(0, hd, 0, 0); sv.setClipToPadding(false); svp.topMargin = -hd; h.setTranslationZ(dp(4)); }
         root.addView(sv, svp);
-        setContentView(root);
+        setContentView(U.center(this, root));
         U.rtl(getWindow().getDecorView());
         build();
     }
@@ -115,28 +116,28 @@ public class StatsActivity extends Activity {
         int tp = td == null ? 0 : td.pages, ts = td == null ? 0 : td.secs;
 
         // today + goal + streak
-        LinearLayout c = card("اليوم");
-        c.addView(statRow(stat(String.valueOf(tp), "صفحة"), stat(String.valueOf(Math.round(ts / 60f)), "دقيقة"), stat(String.valueOf(Stats.streak(this, m)), "يوم متتالٍ")));
+        LinearLayout c = card(U.s(R.string.s282));
+        c.addView(statRow(stat(String.valueOf(tp), U.s(R.string.s283)), stat(String.valueOf(Math.round(ts / 60f)), U.s(R.string.s284)), stat(String.valueOf(Stats.streak(this, m)), U.s(R.string.s285))));
         ProgressBarView pb = new ProgressBarView(this, Stats.progress(this, td));
         LinearLayout.LayoutParams pp = new LinearLayout.LayoutParams(-1, dp(10)); pp.topMargin = dp(14);
         c.addView(pb, pp);
         boolean met = Stats.met(this, td);
-        TextView g = txt(met ? "تم تحقيق هدف اليوم: " + Stats.goalText(this) : "هدف اليوم: " + Stats.goalText(this), 13, false, met ? U.PRIMARY : U.MUTED);
+        TextView g = txt(met ? U.f(R.string.goal_met, Stats.goalText(this)) : U.f(R.string.goal_today, Stats.goalText(this)), 13, false, met ? U.PRIMARY : U.MUTED);
         if (met) g.setTypeface(Typeface.DEFAULT_BOLD);
         LinearLayout.LayoutParams gp = new LinearLayout.LayoutParams(-1, -2); gp.topMargin = dp(8);
         c.addView(g, gp);
-        TextView bs = txt("أطول سلسلة: " + Stats.bestStreak(this, all) + " يوم", 13, false, U.MUTED);
+        TextView bs = txt(U.f(R.string.best_streak, Stats.bestStreak(this, all)), 13, false, U.MUTED);
         c.addView(bs);
 
         // metric switch
         LinearLayout sw = new LinearLayout(this);
-        sw.addView(U.seg(this, new String[]{"صفحات", "دقائق"}, metric, new U.IntCb() { public void on(int i) { metric = i; build(); } }), new LinearLayout.LayoutParams(-1, -2));
+        sw.addView(U.seg(this, new String[]{U.s(R.string.s174), U.s(R.string.s175)}, metric, new U.IntCb() { public void on(int i) { metric = i; build(); } }), new LinearLayout.LayoutParams(-1, -2));
         LinearLayout.LayoutParams swp = new LinearLayout.LayoutParams(-1, -2); swp.bottomMargin = dp(12);
         col.addView(sw, swp);
 
         // week
         Calendar ws = Stats.weekStart();
-        String[] dn = {"اث", "ثل", "أر", "خم", "جم", "سب", "أح"};
+        String[] dn = {U.s(R.string.s289), U.s(R.string.s290), U.s(R.string.s291), U.s(R.string.s292), U.s(R.string.s293), U.s(R.string.s294), U.s(R.string.s295)};
         float[] wv = new float[7]; int wp = 0, wsecs = 0, wdays = 0;
         for (int i = 0; i < 7; i++) {
             Db.Day d = m.get(Stats.dayKey(ws));
@@ -145,8 +146,8 @@ public class StatsActivity extends Activity {
             ws.add(Calendar.DAY_OF_YEAR, 1);
         }
         int todayIdx = (Calendar.getInstance().get(Calendar.DAY_OF_WEEK) + 5) % 7;
-        LinearLayout wk = card("هذا الأسبوع");
-        wk.addView(statRow(stat(String.valueOf(wp), "صفحة"), stat(String.valueOf(Math.round(wsecs / 60f)), "دقيقة"), stat(String.valueOf(wdays), "أيام قراءة")));
+        LinearLayout wk = card(U.s(R.string.s296));
+        wk.addView(statRow(stat(String.valueOf(wp), U.s(R.string.s283)), stat(String.valueOf(Math.round(wsecs / 60f)), U.s(R.string.s284)), stat(String.valueOf(wdays), U.s(R.string.s297))));
         float goalLine = metric == Stats.goalType(this) ? Stats.goalValue(this) : 0;
         LinearLayout.LayoutParams bp = new LinearLayout.LayoutParams(-1, dp(150)); bp.topMargin = dp(12);
         wk.addView(new BarsView(this, wv, dn, todayIdx, goalLine), bp);
@@ -162,11 +163,11 @@ public class StatsActivity extends Activity {
             yp += d.pages; ysecs += d.secs; if (d.pages > 0 || d.secs >= 60) ydays++;
         }
         String[] mn = {"1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"};
-        LinearLayout yr = card("هذه السنة (" + year + ")");
-        yr.addView(statRow(stat(String.valueOf(yp), "صفحة"), stat(Stats.minutesText(ysecs).replace(" و", "\nو"), "وقت القراءة"), stat(String.valueOf(ydays), "أيام قراءة")));
+        LinearLayout yr = card(U.f(R.string.this_year_n, year));
+        yr.addView(statRow(stat(String.valueOf(yp), U.s(R.string.s283)), stat(Stats.minutesText(ysecs).replace(U.s(R.string.s299), U.s(R.string.s300)), U.s(R.string.s301)), stat(String.valueOf(ydays), U.s(R.string.s297))));
         LinearLayout.LayoutParams yb = new LinearLayout.LayoutParams(-1, dp(130)); yb.topMargin = dp(12);
         yr.addView(new BarsView(this, mv, mn, now.get(Calendar.MONTH), 0), yb);
-        TextView ym = txt("الأرقام أسفل الأعمدة هي أشهر السنة", 11, false, U.MUTED);
+        TextView ym = txt(U.s(R.string.s302), 11, false, U.MUTED);
         yr.addView(ym);
 
         // finished books
@@ -176,12 +177,12 @@ public class StatsActivity extends Activity {
             Calendar c2 = Calendar.getInstance(); c2.setTimeInMillis(ts2);
             if (c2.get(Calendar.YEAR) == year) fy++;
         }
-        LinearLayout fb = card("الكتب المنتهية");
-        fb.addView(statRow(stat(String.valueOf(fy), "هذه السنة"), stat(String.valueOf(fall), "في المجموع")));
-        TextView note = txt("يُحتسب الكتاب منتهيًا عند الوصول إلى آخر صفحة.", 11, false, U.MUTED);
+        LinearLayout fb = card(U.s(R.string.s303));
+        fb.addView(statRow(stat(String.valueOf(fy), U.s(R.string.s304)), stat(String.valueOf(fall), U.s(R.string.s305))));
+        TextView note = txt(U.s(R.string.s306), 11, false, U.MUTED);
         LinearLayout.LayoutParams np = new LinearLayout.LayoutParams(-1, -2); np.topMargin = dp(8);
         fb.addView(note, np);
-        TextView s2 = txt("الإحصاءات تُحسب من الصفحات التي بقيت معروضة نحو ثلاث ثوانٍ فأكثر، ومن وقت القراءة الفعلي دون وقت الخمول.", 11, false, U.MUTED);
+        TextView s2 = txt(U.s(R.string.s307), 11, false, U.MUTED);
         col.addView(s2);
     }
 

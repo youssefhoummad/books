@@ -1,0 +1,63 @@
+name: UI and localisation tests
+on:
+  workflow_dispatch:
+jobs:
+  static:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tests/check_strings.py
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - name: Language logic unit test (plain JVM)
+        run: |
+          mkdir -p /tmp/ut && javac -d /tmp/ut src/com/temzit/books/Lang.java tests/unit/LangTest.java && java -cp /tmp/ut com.temzit.books.LangTest
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - name: Build a debuggable TEST apk with a throwaway key (never published)
+        run: |
+          export SDK_ROOT="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          yes | "$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$SDK_ROOT" "build-tools;34.0.0" "platforms;android-34" > /dev/null
+          sed -i 's/<application/<application android:debuggable="true"/' AndroidManifest.xml
+          keytool -genkeypair -keystore "$RUNNER_TEMP/t.jks" -alias qari -keyalg RSA -keysize 2048 -validity 2 -storepass testtest -keypass testtest -dname "CN=test" > /dev/null 2>&1
+          read VC VN < VERSION; export VC VN
+          KS="$RUNNER_TEMP/t.jks" KSPASS=testtest ./build.sh > build.log 2>&1 || { tail -20 build.log; exit 1; }
+          cp out/Qari.apk test-debug.apk
+      - uses: actions/upload-artifact@v4
+        with: { name: test-apk, path: test-debug.apk }
+  ui:
+    needs: build
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: phone, profile: pixel_6, rail: 0, rots: '0,1' }
+          - { name: tablet, profile: pixel_c, rail: 1, rots: '0,1' }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: test-apk }
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: ${{ matrix.profile }}
+          disable-animations: true
+          script: |
+            adb install -r test-debug.apk
+            python3 tests/run_ui.py ${{ matrix.name }} ${{ matrix.rail }} ${{ matrix.rots }} out-${{ matrix.name }} || echo "UI_TEST_FAILED" > ui_failed
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: ui-${{ matrix.name }}, path: out-${{ matrix.name }} }
+      - name: Fail if any assertion failed
+        run: test ! -f ui_failed && cat out-${{ matrix.name }}/results.txt

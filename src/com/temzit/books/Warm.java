@@ -8,7 +8,7 @@ import android.graphics.ColorMatrixColorFilter;
 
 /** Page background presets. Applied as a colour filter over the rendered page, so it works for text and scanned PDFs. */
 class Warm {
-    static final String[] NAMES = {"الأصلي", "ورقي", "كريمي", "عسلي", "كهرماني", "خوخي", "ليلي دافئ"};
+    static String[] NAMES() { return new String[]{U.s(R.string.s309), U.s(R.string.s310), U.s(R.string.s311), U.s(R.string.s312), U.s(R.string.s313), U.s(R.string.s314), U.s(R.string.s315)}; }
     static final int[] COLORS = {0xFFFFFFFF, 0xFFF5EBD3, 0xFFFBF1DC, 0xFFF0D9A8, 0xFFE8C48A, 0xFFF2D6C6, 0xFF2A2018};
     static final int NIGHT = 6;
     static final int NIGHT_FG = 0xFFE6D3B3;

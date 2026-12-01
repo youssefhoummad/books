@@ -19,7 +19,7 @@ final class Stats {
     static void setGoal(Context c, int type, int value) {
         Warm.prefs(c).edit().putInt("goalType", type).putInt(type == 0 ? "goalPages" : "goalMinutes", Math.max(1, value)).apply();
     }
-    static String goalText(Context c) { int t = goalType(c), v = goalValue(c); return v + (t == 0 ? " صفحة" : " دقيقة"); }
+    static String goalText(Context c) { int t = goalType(c), v = goalValue(c); return (t == 0 ? U.q(R.plurals.pages_n, v) : U.f(R.string.min_n, v)); }
 
     static boolean met(Context c, Db.Day d) {
         if (d == null) return false;
@@ -79,8 +79,8 @@ final class Stats {
 
     static String minutesText(int secs) {
         int m = Math.round(secs / 60f);
-        if (m < 60) return m + " دقيقة";
+        if (m < 60) return U.f(R.string.min_n, m);
         int h = m / 60, r = m % 60;
-        return r == 0 ? h + " ساعة" : h + " ساعة و" + r + " دقيقة";
+        return r == 0 ? U.f(R.string.hour_n, h) : U.f(R.string.h_and_m, h, r);
     }
 }

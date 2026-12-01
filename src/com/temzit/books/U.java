@@ -82,9 +82,44 @@ class U {
         w.addView(et, new android.widget.FrameLayout.LayoutParams(-1, -2));
         return w;
     }
-    static void rtl(View v) { v.setLayoutDirection(View.LAYOUT_DIRECTION_RTL); }
+    // ---- language: 0 = Arabic, 1 = English, 2 = follow the system (default; only Arabic or English, otherwise Arabic)
+    static Context lc;
+    static int langPref(Context c) { return Warm.prefs(c).getInt("lang", Lang.SYSTEM); }
+    static java.util.Locale localeFor(Context c) {
+        String sys = android.content.res.Resources.getSystem().getConfiguration().getLocales().get(0).getLanguage();
+        return Lang.arabic(langPref(c), sys) ? new java.util.Locale("ar") : java.util.Locale.ENGLISH;
+    }
+    /** Wraps an activity base context so resources and layout direction follow the chosen language. */
+    static Context wrap(Context base) {
+        java.util.Locale l = localeFor(base);
+        Configuration cf = new Configuration(base.getResources().getConfiguration());
+        cf.setLocale(l); cf.setLayoutDirection(l);
+        Context c = base.createConfigurationContext(cf);
+        lc = c;
+        return c;
+    }
+    static boolean isRtl() { return lc != null && lc.getResources().getConfiguration().getLayoutDirection() == View.LAYOUT_DIRECTION_RTL; }
+    static String s(int id) { return lc.getString(id); }
+    static String f(int id, Object... a) { return String.format(java.util.Locale.US, lc.getString(id), a); }
+    static String q(int id, int n) { return String.format(java.util.Locale.US, lc.getResources().getQuantityString(id, n), n); }
+    static String ver(Context c) { try { return c.getPackageManager().getPackageInfo(c.getPackageName(), 0).versionName; } catch (Exception e) { return ""; } }
+    /** On tablets, keeps reading-width screens (settings, notes, statistics) centred with a sensible maximum width. */
+    static View center(Context c, View v) {
+        android.util.DisplayMetrics m = c.getResources().getDisplayMetrics();
+        if (Math.min(m.widthPixels, m.heightPixels) / m.density < 600) return v;
+        android.widget.FrameLayout f = new android.widget.FrameLayout(c);
+        f.setBackgroundColor(BG);
+        f.addView(v, new android.widget.FrameLayout.LayoutParams(Math.min(m.widthPixels, dp(c, 680)), -1, Gravity.CENTER_HORIZONTAL));
+        return f;
+    }
+    /** Phones are portrait-only; tablets (smallest width 600 dp or more) may rotate. */
+    static void orient(android.app.Activity a) {
+        boolean tab = a.getResources().getConfiguration().smallestScreenWidthDp >= 600;
+        a.setRequestedOrientation(tab ? android.content.pm.ActivityInfo.SCREEN_ORIENTATION_FULL_SENSOR : android.content.pm.ActivityInfo.SCREEN_ORIENTATION_PORTRAIT);
+    }
+    static void rtl(View v) { v.setLayoutDirection(View.LAYOUT_DIRECTION_LOCALE); }
     static void rtlDialog(AlertDialog d) {
-        d.getWindow().getDecorView().setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+        d.getWindow().getDecorView().setLayoutDirection(View.LAYOUT_DIRECTION_LOCALE);
         Context c = d.getContext();
         GradientDrawable g = new GradientDrawable();
         g.setColor(dark ? 0xFF2A2826 : 0xFFF8F5EF); g.setCornerRadius(dp(c, 28));
@@ -138,8 +173,8 @@ class U {
         if (multi) { et.setMinLines(3); et.setGravity(Gravity.TOP | Gravity.START); } else et.setSingleLine(true);
         et.setTextDirection(View.TEXT_DIRECTION_ANY_RTL); et.setSelection(et.getText().length());
         AlertDialog d = new AlertDialog.Builder(a, dialogTheme()).setTitle(title).setView(padEdit(a, et))
-                .setPositiveButton("حفظ", new android.content.DialogInterface.OnClickListener() { @Override public void onClick(android.content.DialogInterface di, int w) { cb.on(et.getText().toString().trim()); } })
-                .setNegativeButton("إلغاء", null).create();
+                .setPositiveButton(U.s(R.string.s165), new android.content.DialogInterface.OnClickListener() { @Override public void onClick(android.content.DialogInterface di, int w) { cb.on(et.getText().toString().trim()); } })
+                .setNegativeButton(U.s(R.string.s012), null).create();
         d.getWindow().setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE | android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
         d.show(); rtlDialog(d);
         et.requestFocus();
@@ -150,6 +185,6 @@ class U {
     }
 
     static void nameDialog(android.app.Activity a, String title, String initial, StrCb cb) {
-        textDialog(a, title, "اسم العلامة (اختياري)", initial, false, cb);
+        textDialog(a, title, U.s(R.string.s308), initial, false, cb);
     }
 }

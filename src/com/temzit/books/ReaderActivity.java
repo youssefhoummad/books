@@ -31,6 +31,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 public class ReaderActivity extends Activity {
+    @Override protected void attachBaseContext(android.content.Context b) { super.attachBaseContext(U.wrap(b)); }
     private Db db;
     private Db.Book book;
     private PdfRenderer renderer;
@@ -56,7 +57,7 @@ public class ReaderActivity extends Activity {
     }
 
     @Override protected void onCreate(Bundle b) {
-        super.onCreate(b);
+        super.onCreate(b); U.orient(this);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         U.init(this);
         db = new Db(this);
@@ -68,7 +69,7 @@ public class ReaderActivity extends Activity {
             count = renderer.getPageCount();
             if (count <= 0) throw new IllegalStateException("empty");
         } catch (Throwable t) {
-            Toast.makeText(this, "تعذر فتح الملف. ربما نُقل أو حُذف أو هو محمي بكلمة مرور.", Toast.LENGTH_LONG).show();
+            Toast.makeText(this, U.s(R.string.s265), Toast.LENGTH_LONG).show();
             try { if (renderer != null) renderer.close(); } catch (Throwable t2) { }
             try { if (pfd != null) pfd.close(); } catch (Throwable t2) { }
             renderer = null; pfd = null;
@@ -164,8 +165,7 @@ public class ReaderActivity extends Activity {
     }
 
     private boolean land() {
-        android.util.DisplayMetrics m = getResources().getDisplayMetrics();
-        return m.widthPixels > m.heightPixels && m.heightPixels / m.density < 520;
+        return false; // phones are portrait-only (locked in onCreate); tablets use the side rail instead of the landscape-phone path
     }
 
     /** Landscape: slimmer top bar and a compact centred bottom bar so the page keeps its height. */
@@ -246,14 +246,14 @@ public class ReaderActivity extends Activity {
     }
     private void toggleMark() {
         if (cur < 0) return;
-        if (db.hasBookmark(book.id, cur)) { db.removeBookmark(book.id, cur); Toast.makeText(this, "أُزيلت العلامة من صفحة " + (cur + 1), Toast.LENGTH_SHORT).show(); }
+        if (db.hasBookmark(book.id, cur)) { db.removeBookmark(book.id, cur); Toast.makeText(this, U.f(R.string.bm_removed, cur + 1), Toast.LENGTH_SHORT).show(); }
         else if (Warm.prefs(this).getBoolean("askMarkName", false)) {
             final int pg = cur;
-            U.nameDialog(this, "اسم العلامة", "", new U.StrCb() { public void on(String s) {
+            U.nameDialog(this, U.s(R.string.s262), "", new U.StrCb() { public void on(String s) {
                 db.addBookmark(book.id, pg, System.currentTimeMillis(), s); refreshMark(); Backup.auto(ReaderActivity.this, db); } });
             return;
         }
-        else { db.addBookmark(book.id, cur, System.currentTimeMillis()); Toast.makeText(this, "أُضيفت علامة في صفحة " + (cur + 1), Toast.LENGTH_SHORT).show(); }
+        else { db.addBookmark(book.id, cur, System.currentTimeMillis()); Toast.makeText(this, U.f(R.string.bm_added, cur + 1), Toast.LENGTH_SHORT).show(); }
         refreshMark(); Backup.auto(this, db);
     }
 
@@ -287,7 +287,7 @@ public class ReaderActivity extends Activity {
         paint.run();
         box.addView(row, new LinearLayout.LayoutParams(-1, -2));
         final EditText et = new EditText(this);
-        et.setHint("أضف ملاحظة (اختياري)"); et.setText(a.note);
+        et.setHint(U.s(R.string.s261)); et.setText(a.note);
         et.setMinLines(3); et.setGravity(Gravity.TOP | Gravity.START);
         et.setTextDirection(View.TEXT_DIRECTION_ANY_RTL);
         et.setBackground(U.round(U.CARD, 18, this));
@@ -296,9 +296,9 @@ public class ReaderActivity extends Activity {
         LinearLayout.LayoutParams ep = new LinearLayout.LayoutParams(-1, -2); ep.topMargin = U.dp(this, 14);
         box.addView(et, ep);
         AlertDialog d = new AlertDialog.Builder(this, U.dialogTheme())
-                .setTitle("تمييز في صفحة " + (a.page + 1)).setView(box)
-                .setPositiveButton("حفظ", null)
-                .setNegativeButton("حذف", new android.content.DialogInterface.OnClickListener() { @Override public void onClick(android.content.DialogInterface di, int w) {
+                .setTitle(U.f(R.string.hl_on_page, a.page + 1)).setView(box)
+                .setPositiveButton(U.s(R.string.s165), null)
+                .setNegativeButton(U.s(R.string.s207), new android.content.DialogInterface.OnClickListener() { @Override public void onClick(android.content.DialogInterface di, int w) {
                     gone[0] = true; db.deleteAnnot(id); zoom.setAnnots(db.annots(book.id)); Backup.auto(ReaderActivity.this, db); } })
                 .create();
         d.setOnDismissListener(new android.content.DialogInterface.OnDismissListener() { @Override public void onDismiss(android.content.DialogInterface di) {
@@ -327,7 +327,7 @@ public class ReaderActivity extends Activity {
         handler.removeCallbacks(ticker); handler.postDelayed(ticker, 5000);
         if (!Warm.prefs(this).getBoolean("hlHint", false)) {
             Warm.prefs(this).edit().putBoolean("hlHint", true).apply();
-            Toast.makeText(this, "للتمييز: اضغط مطولًا على الصفحة ثم اسحب لتحديد منطقة", Toast.LENGTH_LONG).show();
+            Toast.makeText(this, U.s(R.string.s269), Toast.LENGTH_LONG).show();
         }
     }
     private final Runnable saver = new Runnable() { @Override public void run() { if (book != null && cur >= 0) db.setProgress(book.id, cur); } };
@@ -335,15 +335,15 @@ public class ReaderActivity extends Activity {
     private void askPage() {
         final EditText et = new EditText(this);
         et.setInputType(InputType.TYPE_CLASS_NUMBER);
-        et.setHint("رقم الصفحة (1 - " + count + ")");
+        et.setHint(U.f(R.string.page_hint, count));
         et.setTextDirection(View.TEXT_DIRECTION_ANY_RTL); et.setSingleLine(true);
         AlertDialog d = new AlertDialog.Builder(this, U.dialogTheme())
-                .setTitle("الانتقال إلى صفحة").setView(U.padEdit(this, et))
-                .setPositiveButton("انتقال", new android.content.DialogInterface.OnClickListener() {
+                .setTitle(U.s(R.string.s271)).setView(U.padEdit(this, et))
+                .setPositiveButton(U.s(R.string.s272), new android.content.DialogInterface.OnClickListener() {
                     @Override public void onClick(android.content.DialogInterface di, int w) {
                         try { go(Integer.parseInt(et.getText().toString().trim()) - 1); } catch (Exception e) { }
                     } })
-                .setNegativeButton("إلغاء", null).create();
+                .setNegativeButton(U.s(R.string.s012), null).create();
         d.show(); U.rtlDialog(d);
     }
 
@@ -354,14 +354,14 @@ public class ReaderActivity extends Activity {
         box.setPadding(p, p, p, p);
         box.setBackground(U.round(U.BG, 28, this));
         TextView t = new TextView(this);
-        t.setText("إعدادات القراءة"); t.setTextSize(18); t.setTypeface(Typeface.DEFAULT_BOLD); t.setTextColor(U.INK);
+        t.setText(U.s(R.string.s273)); t.setTextSize(18); t.setTypeface(Typeface.DEFAULT_BOLD); t.setTextColor(U.INK);
         t.setGravity(Gravity.START);
         box.addView(t);
 
         final LinearLayout seg = new LinearLayout(this);
         seg.setOrientation(LinearLayout.HORIZONTAL);
         seg.setBackground(U.round(U.CARD, 22, this));
-        final String[] mn = {"تمرير عمودي", "تمرير أفقي"};
+        final String[] mn = {U.s(R.string.s274), U.s(R.string.s275)};
         final TextView[] mv = new TextView[2];
         for (int mi = 0; mi < 2; mi++) {
             TextView tv = new TextView(this);
@@ -400,7 +400,7 @@ public class ReaderActivity extends Activity {
         box.addView(hs, hl);
 
         final TextView il = new TextView(this);
-        il.setText("شدة الدفء"); il.setTextColor(U.MUTED); il.setTextSize(14); il.setGravity(Gravity.START);
+        il.setText(U.s(R.string.s276)); il.setTextColor(U.MUTED); il.setTextSize(14); il.setGravity(Gravity.START);
         final SeekBar ib = new SeekBar(this);
         ib.setMax(100);
         ib.setProgress(Warm.intensity(this));
@@ -422,7 +422,7 @@ public class ReaderActivity extends Activity {
         box.addView(ib, new LinearLayout.LayoutParams(-1, -2));
 
         Switch fl = new Switch(this);
-        fl.setText("ترتيب الصفحات من اليمين إلى اليسار (للكتب العربية، في التمرير الأفقي)");
+        fl.setText(U.s(R.string.s187));
         fl.setTextColor(U.INK); fl.setTextSize(15);
         fl.setChecked(Warm.flip(this));
         fl.setOnCheckedChangeListener(new android.widget.CompoundButton.OnCheckedChangeListener() {
@@ -436,7 +436,7 @@ public class ReaderActivity extends Activity {
 
         final AlertDialog[] dh = new AlertDialog[1];
         TextView ex = new TextView(this);
-        ex.setText("تصدير نسخة بالتمييزات والعلامات"); ex.setTextSize(15); ex.setTextColor(U.INK);
+        ex.setText(U.s(R.string.s253)); ex.setTextSize(15); ex.setTextColor(U.INK);
         ex.setGravity(Gravity.CENTER); ex.setBackground(U.round(U.CARD, 22, this));
         ex.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) {
             if (dh[0] != null) dh[0].dismiss();
@@ -464,7 +464,7 @@ public class ReaderActivity extends Activity {
     private void fillSwatches(final LinearLayout sw) {
         sw.removeAllViews();
         int sel = Warm.idx(this);
-        for (int i = 0; i < Warm.NAMES.length; i++) {
+        for (int i = 0; i < Warm.NAMES().length; i++) {
             final int idx = i;
             LinearLayout cell = new LinearLayout(this);
             cell.setOrientation(LinearLayout.VERTICAL);
@@ -480,7 +480,7 @@ public class ReaderActivity extends Activity {
             dot.setBackground(g);
             cell.addView(dot, new LinearLayout.LayoutParams(U.dp(this, 48), U.dp(this, 48)));
             TextView n = new TextView(this);
-            n.setText(Warm.NAMES[i]); n.setTextSize(12); n.setGravity(Gravity.CENTER);
+            n.setText(Warm.NAMES()[i]); n.setTextSize(12); n.setGravity(Gravity.CENTER);
             n.setTextColor(i == sel ? U.GOLD : U.MUTED);
             cell.addView(n, new LinearLayout.LayoutParams(U.dp(this, 64), -2));
             cell.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) {

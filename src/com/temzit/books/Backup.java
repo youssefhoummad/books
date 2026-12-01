@@ -16,7 +16,7 @@ final class Backup {
     static String key(String fname, int pages) { return fname.trim().toLowerCase(Locale.ROOT) + "|" + pages; }
     static String keyOf(Db.Book b) { return key(b.fname != null && !b.fname.isEmpty() ? b.fname : b.name, b.pages); }
 
-    static final String[] PARTS = {"التقدم والرفوف والمفضلة", "العلامات", "التمييزات والملاحظات", "هدف القراءة وسجل الإحصاءات", "الإعدادات"};
+    static String[] PARTS() { return new String[]{U.s(R.string.s000), U.s(R.string.s001), U.s(R.string.s002), U.s(R.string.s003), U.s(R.string.s004)}; }
     static final int ALL = 31;
     static final String[] SETTING_INTS = {"theme", "mode"}, SETTING_BOOLS = {"flip", "hideTitle", "askMarkName"};
     static int mask(Context c) { return Warm.prefs(c).getInt("backupMask", ALL); }
@@ -105,7 +105,7 @@ final class Backup {
         return root;
     }
 
-    /** which parts the file actually contains (bit mask over PARTS) */
+    /** which parts the file actually contains (bit mask over PARTS()) */
     static int available(JSONObject root) {
         int m = 0;
         JSONArray sh = root.optJSONArray("shelves");
