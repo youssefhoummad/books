@@ -21,3 +21,20 @@ def tap(root, text):
     if not n: return False
     sh('shell', 'input', 'tap', str(n['cx']), str(n['cy'])); time.sleep(1.5); return True
 def shot(name): sh('shell', 'screencap', '-p', '/sdcard/s.png'); sh('pull', '/sdcard/s.png', name)
+
+def wait_focus(pkg, timeout=60):
+    """Wait until the given package owns the window focus (a slow CI emulator can lag for many seconds)."""
+    t = time.time()
+    while time.time() - t < timeout:
+        if pkg in sh('shell', 'dumpsys', 'window').split('mCurrentFocus', 1)[-1][:200]: time.sleep(2); return True
+        time.sleep(2)
+    return False
+def wait_for(pred, path, timeout=45):
+    """Poll uiautomator dumps until pred(root) is truthy; returns the last root."""
+    t = time.time(); r = None
+    while time.time() - t < timeout:
+        try: r = dump(path)
+        except Exception: time.sleep(2); continue
+        if pred(r): return r
+        time.sleep(2)
+    return r

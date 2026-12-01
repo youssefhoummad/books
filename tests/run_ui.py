@@ -16,7 +16,12 @@ def note(msg): res.append('NOTE ' + msg); print(res[-1])
 def ra(cmd): return subprocess.run(['adb', 'shell', 'run-as', PKG, 'sh', '-c', cmd], capture_output=True, text=True)
 sh('shell', 'settings', 'put', 'global', 'window_animation_scale', '0'); sh('shell', 'settings', 'put', 'global', 'transition_animation_scale', '0')
 sh('shell', 'settings', 'put', 'system', 'accelerometer_rotation', '0')
-sh('shell', 'am', 'start', '-n', PKG + '/.MainActivity'); time.sleep(4); sh('shell', 'am', 'force-stop', PKG)
+sh('shell', 'settings', 'put', 'global', 'hide_error_dialogs', '1')
+sh('shell', 'input', 'keyevent', '3'); time.sleep(20)   # warm-up: let the launcher settle on a cold CI emulator
+sh('shell', 'settings', 'put', 'system', 'user_rotation', '0'); time.sleep(2)
+_m = re.search(r'(\d+)x(\d+)', sh('shell', 'wm', 'size'))
+NATURAL_LAND = bool(_m) and int(_m.group(1)) > int(_m.group(2))
+sh('shell', 'am', 'start', '-n', PKG + '/.MainActivity'); wait_focus(PKG, 90); sh('shell', 'am', 'force-stop', PKG)
 ra('mkdir -p files shared_prefs')
 subprocess.run('adb exec-in run-as %s sh -c "cat > files/sample.pdf" < %s/sample.pdf' % (PKG, HERE), shell=True)
 INTRO = {'en': ['Your PDF library', 'Comfortable reading', 'Highlights, bookmarks and notes', 'Organize and track your progress'],
@@ -26,9 +31,10 @@ def intro_run(tag, lang, prefs):
     sh('shell', 'settings', 'put', 'system', 'user_rotation', '0'); sh('shell', 'am', 'force-stop', PKG)
     ra('rm -f shared_prefs/reader.xml')
     if prefs: ra('echo \'<?xml version="1.0" encoding="utf-8" standalone="yes" ?><map>%s</map>\' > shared_prefs/reader.xml' % prefs)
-    sh('shell', 'am', 'start', '-n', PKG + '/.MainActivity'); time.sleep(6)
+    sh('shell', 'am', 'start', '-n', PKG + '/.MainActivity'); wait_focus(PKG, 60)
     bk, nx, st, sk = BTN[lang]
     for i in range(4):
+        wait_for(lambda r: find(r, INTRO[lang][i]) is not None, f'{out}/tmp.xml', 40)
         r = dump(f'{out}/{tag}-intro{i + 1}.xml'); shot(f'{out}/{tag}-intro{i + 1}.png')
         check(find(r, INTRO[lang][i]) is not None, f'{tag}: welcome step {i + 1} shows its title in {lang}')
         if i == 3: check(find(r, st) is not None and find(r, sk) is None, f'{tag}: last step shows the start button and no skip')
@@ -36,17 +42,19 @@ def intro_run(tag, lang, prefs):
             # swipe toward the next page: leftwards in English (LTR), rightwards in Arabic (RTL)
             W = max(n['x2'] for n in nodes(r)); y = str(max(n['y2'] for n in nodes(r)) // 2)
             a, b = (str(int(W * .8)), str(int(W * .2))) if lang == 'en' else (str(int(W * .2)), str(int(W * .8)))
-            sh('shell', 'input', 'swipe', a, y, b, y, '200'); time.sleep(1.5)
+            sh('shell', 'input', 'swipe', a, y, b, y, '200'); wait_for(lambda r: find(r, INTRO[lang][1]) is not None, f'{out}/tmp.xml', 15)
             r2 = dump(f'{out}/{tag}-intro1-swiped.xml'); shot(f'{out}/{tag}-intro1-swiped.png')
             check(find(r2, INTRO[lang][1]) is not None, f'{tag}: swiping toward the next page moves to step 2 ({"leftwards" if lang == "en" else "rightwards"})')
             # swipe back the other way
-            sh('shell', 'input', 'swipe', b, y, a, y, '200'); time.sleep(1.5)
+            sh('shell', 'input', 'swipe', b, y, a, y, '200'); wait_for(lambda r: find(r, INTRO[lang][0]) is not None, f'{out}/tmp.xml', 15)
             check(find(dump(f'{out}/tmp.xml'), INTRO[lang][0]) is not None, f'{tag}: swiping the other way returns to step 1')
         if i == 0: check(find(r, sk) is not None and find(r, nx) is not None, f'{tag}: first step shows skip and next')
         if not tap(r, nx if i < 3 else st): check(False, f'{tag}: could not advance from step {i + 1}')
+    wait_for(lambda r: all(find(r, t) for t in NAV[lang]), f'{out}/tmp.xml', 40)
     r = dump(f'{out}/{tag}-after-intro.xml'); shot(f'{out}/{tag}-after-intro.png')
     check(all(find(r, t) for t in NAV[lang]), f'{tag}: after the tour the home screen is shown in {lang}')
-    sh('shell', 'am', 'force-stop', PKG); sh('shell', 'am', 'start', '-n', PKG + '/.MainActivity'); time.sleep(5)
+    sh('shell', 'am', 'force-stop', PKG); sh('shell', 'am', 'start', '-n', PKG + '/.MainActivity'); wait_focus(PKG, 60)
+    wait_for(lambda r: all(find(r, t) for t in NAV[lang]) or find(r, INTRO[lang][0]), f'{out}/tmp.xml', 40); time.sleep(3)
     r = dump(f'{out}/{tag}-relaunch.xml')
     check(find(r, INTRO[lang][0]) is None and all(find(r, t) for t in NAV[lang]), f'{tag}: the tour is not shown again on the next launch')
     sh('shell', 'am', 'force-stop', PKG)
@@ -60,15 +68,15 @@ for rot in rots:
         sh('shell', 'am', 'force-stop', PKG)
         ra('echo \'<?xml version="1.0" encoding="utf-8" standalone="yes" ?><map><boolean name="intro_done" value="true" /><int name="lang" value="%d" /></map>\' > shared_prefs/reader.xml' % val)
         sh('shell', 'am', 'start', '-a', 'android.intent.action.VIEW', '-d', 'file:///data/data/%s/files/sample.pdf' % PKG, '-t', 'application/pdf', '-n', PKG + '/.MainActivity')
-        time.sleep(6)
+        wait_focus(PKG, 60); time.sleep(5)
         r = dump(f'{out}/{tag}-1-first.xml'); shot(f'{out}/{tag}-1-first.png')
         txt = [n['text'] for n in nodes(r) if n['text']]
         note(f'{tag}: first screen texts = {txt[:12]}')
         W = max(n['x2'] for n in nodes(r)); H = max(n['y2'] for n in nodes(r))
         is_tab = expect_rail
-        want_land = is_tab and rot == '1'
+        want_land = is_tab and ((rot == '0') == NATURAL_LAND)
         check((W > H) == want_land, f'{tag}: screen is {"landscape" if W > H else "portrait"} ({W}x{H}); expected {"landscape" if want_land else "portrait"} ({"tablet may rotate" if is_tab else "phone is portrait-locked"})')
-        sh('shell', 'input', 'keyevent', '4'); time.sleep(2)
+        sh('shell', 'input', 'keyevent', '4'); wait_for(lambda r: all(find(r, t) for t in NAV[lang]), f'{out}/tmp.xml', 30)
         r = dump(f'{out}/{tag}-2-home.xml'); shot(f'{out}/{tag}-2-home.png')
         ns = nodes(r); labels = {n['text']: n for n in ns if n['text']}
         navs = [labels.get(t) for t in NAV[lang]]
