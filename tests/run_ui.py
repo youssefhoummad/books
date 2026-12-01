@@ -22,7 +22,7 @@ sh('shell', 'input', 'keyevent', '3'); time.sleep(20)   # warm-up: let the launc
 sh('shell', 'settings', 'put', 'system', 'user_rotation', '0'); time.sleep(2)
 _m = re.search(r'(\d+)x(\d+)', sh('shell', 'wm', 'size'))
 NATURAL_LAND = bool(_m) and int(_m.group(1)) > int(_m.group(2))
-sh('shell', 'am', 'start', '-n', PKG + '/.MainActivity'); wait_focus(PKG, 90); sh('shell', 'am', 'force-stop', PKG)
+sh('shell', 'am', 'start', '-a', 'android.intent.action.MAIN', '-c', 'android.intent.category.LAUNCHER', '-n', PKG + '/.MainActivity'); wait_focus(PKG, 90); sh('shell', 'am', 'force-stop', PKG)
 ra('mkdir -p files shared_prefs')
 subprocess.run('adb exec-in run-as %s sh -c "cat > files/sample.pdf" < %s/sample.pdf' % (PKG, HERE), shell=True)
 _t = ra('echo ok > files/.probe && cat files/.probe && ls shared_prefs files')
@@ -34,7 +34,7 @@ def intro_run(tag, lang, prefs):
     sh('shell', 'settings', 'put', 'system', 'user_rotation', '0'); sh('shell', 'am', 'force-stop', PKG)
     ra('rm -f shared_prefs/reader.xml')
     if prefs: ra('echo \'<?xml version="1.0" encoding="utf-8" standalone="yes" ?><map>%s</map>\' > shared_prefs/reader.xml' % prefs)
-    sh('shell', 'am', 'start', '-n', PKG + '/.MainActivity'); wait_focus(PKG, 60)
+    sh('shell', 'am', 'start', '-a', 'android.intent.action.MAIN', '-c', 'android.intent.category.LAUNCHER', '-n', PKG + '/.MainActivity'); wait_focus(PKG, 60)
     bk, nx, st, sk = BTN[lang]
     for i in range(4):
         wait_for(lambda r: find(r, INTRO[lang][i]) is not None, f'{out}/tmp.xml', 40)
@@ -56,7 +56,7 @@ def intro_run(tag, lang, prefs):
     wait_for(lambda r: all(find(r, t) for t in NAV[lang]), f'{out}/tmp.xml', 40)
     r = dump(f'{out}/{tag}-after-intro.xml'); shot(f'{out}/{tag}-after-intro.png')
     check(all(find(r, t) for t in NAV[lang]), f'{tag}: after the tour the home screen is shown in {lang}')
-    sh('shell', 'am', 'force-stop', PKG); sh('shell', 'am', 'start', '-n', PKG + '/.MainActivity'); wait_focus(PKG, 60)
+    sh('shell', 'am', 'force-stop', PKG); sh('shell', 'am', 'start', '-a', 'android.intent.action.MAIN', '-c', 'android.intent.category.LAUNCHER', '-n', PKG + '/.MainActivity'); wait_focus(PKG, 60)
     wait_for(lambda r: all(find(r, t) for t in NAV[lang]) or find(r, INTRO[lang][0]), f'{out}/tmp.xml', 40); time.sleep(3)
     r = dump(f'{out}/{tag}-relaunch.xml')
     check(find(r, INTRO[lang][0]) is None and all(find(r, t) for t in NAV[lang]), f'{tag}: the tour is not shown again on the next launch')

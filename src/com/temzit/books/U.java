@@ -115,11 +115,12 @@ class U {
     /** Phones are portrait-only; tablets (smallest width 600 dp or more) may rotate. */
     static void orient(android.app.Activity a) {
         boolean tab = a.getResources().getConfiguration().smallestScreenWidthDp >= 600;
-        a.setRequestedOrientation(tab ? android.content.pm.ActivityInfo.SCREEN_ORIENTATION_FULL_SENSOR : android.content.pm.ActivityInfo.SCREEN_ORIENTATION_PORTRAIT);
+        a.setRequestedOrientation(tab ? android.content.pm.ActivityInfo.SCREEN_ORIENTATION_FULL_USER : android.content.pm.ActivityInfo.SCREEN_ORIENTATION_PORTRAIT);
     }
-    static void rtl(View v) { v.setLayoutDirection(View.LAYOUT_DIRECTION_LOCALE); }
+    static int dir() { return isRtl() ? View.LAYOUT_DIRECTION_RTL : View.LAYOUT_DIRECTION_LTR; }   // explicit: LOCALE follows the system default locale, not the in-app language
+    static void rtl(View v) { v.setLayoutDirection(dir()); }
     static void rtlDialog(AlertDialog d) {
-        d.getWindow().getDecorView().setLayoutDirection(View.LAYOUT_DIRECTION_LOCALE);
+        d.getWindow().getDecorView().setLayoutDirection(dir());
         Context c = d.getContext();
         GradientDrawable g = new GradientDrawable();
         g.setColor(dark ? 0xFF2A2826 : 0xFFF8F5EF); g.setCornerRadius(dp(c, 28));
