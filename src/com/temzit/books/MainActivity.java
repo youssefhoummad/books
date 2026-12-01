@@ -871,7 +871,7 @@ public class MainActivity extends Activity {
         LinearLayout all = new LinearLayout(this);
         all.setGravity(Gravity.CENTER_VERTICAL);
         all.setBackground(U.round(U.BG, 20, this));
-        all.setPaddingRelative(dp(6), 0, dp(12), 0);
+        all.setPaddingRelative(dp(12), 0, dp(8), 0);   // was 6 on the text side and 12 on the chevron side: a bit more on the text side, a bit less on the chevron side
         TextView at = new TextView(this);
         at.setText(U.s(R.string.s078)); at.setTextSize(13); at.setTypeface(Typeface.DEFAULT_BOLD); at.setTextColor(U.PRIMARY);
         all.addView(at);
