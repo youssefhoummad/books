@@ -13,7 +13,8 @@ NAV = {'en': ['Home', 'Shelves', 'Favorites', 'Settings'], 'ar': ['الرئيس�
 res = []
 def check(ok, msg): res.append(('PASS ' if ok else 'FAIL ') + msg); print(res[-1])
 def note(msg): res.append('NOTE ' + msg); print(res[-1])
-def ra(cmd): return subprocess.run(['adb', 'shell', 'run-as', PKG, 'sh', '-c', cmd], capture_output=True, text=True)
+import shlex
+def ra(cmd): return subprocess.run(['adb', 'shell', 'run-as ' + PKG + ' sh -c ' + shlex.quote(cmd)], capture_output=True, text=True)   # adb re-parses the line on the device, so quote it as one argument
 sh('shell', 'settings', 'put', 'global', 'window_animation_scale', '0'); sh('shell', 'settings', 'put', 'global', 'transition_animation_scale', '0')
 sh('shell', 'settings', 'put', 'system', 'accelerometer_rotation', '0')
 sh('shell', 'settings', 'put', 'global', 'hide_error_dialogs', '1')
@@ -24,6 +25,8 @@ NATURAL_LAND = bool(_m) and int(_m.group(1)) > int(_m.group(2))
 sh('shell', 'am', 'start', '-n', PKG + '/.MainActivity'); wait_focus(PKG, 90); sh('shell', 'am', 'force-stop', PKG)
 ra('mkdir -p files shared_prefs')
 subprocess.run('adb exec-in run-as %s sh -c "cat > files/sample.pdf" < %s/sample.pdf' % (PKG, HERE), shell=True)
+_t = ra('echo ok > files/.probe && cat files/.probe && ls shared_prefs files')
+check(_t.stdout.startswith('ok'), 'test setup: run-as can write into the app data (%s)' % (_t.stderr.strip()[:80],))
 INTRO = {'en': ['Your PDF library', 'Comfortable reading', 'Highlights, bookmarks and notes', 'Organize and track your progress'],
          'ar': ['مكتبتك من ملفات PDF', 'قراءة مريحة', 'تمييزات وعلامات وملاحظات', 'نظّم وتابع تقدمك']}
 BTN = {'en': ('', 'Next', 'Get started', 'Skip'), 'ar': ('', 'التالي', 'ابدأ', 'تخطي')}
