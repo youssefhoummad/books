@@ -115,7 +115,7 @@ public class ReaderActivity extends Activity {
         title.setText(U.disp(book.name));
         title.setTextColor(Color.WHITE); title.setTextSize(16); title.setTypeface(Typeface.DEFAULT_BOLD);
         title.setSingleLine(true); title.setEllipsize(android.text.TextUtils.TruncateAt.END);
-        title.setTextDirection(View.TEXT_DIRECTION_ANY_RTL); title.setGravity(Gravity.START);
+        title.setTextDirection(View.TEXT_DIRECTION_ANY_RTL); title.setGravity(Gravity.START); title.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
         top.addView(title, new LinearLayout.LayoutParams(0, -2, 1));
         markBtn = (ImageView) U.icon(this, R.drawable.ic_mark_off, Color.WHITE, 48, 12, 0);
         markBtn.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { toggleMark(); } });
@@ -355,7 +355,7 @@ public class ReaderActivity extends Activity {
         box.setBackground(U.round(U.BG, 28, this));
         TextView t = new TextView(this);
         t.setText(U.s(R.string.s273)); t.setTextSize(18); t.setTypeface(Typeface.DEFAULT_BOLD); t.setTextColor(U.INK);
-        t.setGravity(Gravity.START);
+        t.setGravity(Gravity.START); t.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
         box.addView(t);
 
         final LinearLayout seg = new LinearLayout(this);
@@ -400,7 +400,7 @@ public class ReaderActivity extends Activity {
         box.addView(hs, hl);
 
         final TextView il = new TextView(this);
-        il.setText(U.s(R.string.s276)); il.setTextColor(U.MUTED); il.setTextSize(14); il.setGravity(Gravity.START);
+        il.setText(U.s(R.string.s276)); il.setTextColor(U.MUTED); il.setTextSize(14); il.setGravity(Gravity.START); il.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
         final SeekBar ib = new SeekBar(this);
         ib.setMax(100);
         ib.setProgress(Warm.intensity(this));

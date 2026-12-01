@@ -151,7 +151,7 @@ public class NotesActivity extends Activity {
     private void header(String name) {
         TextView t = new TextView(this);
         t.setText(name); t.setTextSize(14); t.setTypeface(Typeface.DEFAULT_BOLD); t.setTextColor(U.MUTED);
-        t.setGravity(Gravity.START); t.setSingleLine(true); t.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        t.setGravity(Gravity.START); t.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START); t.setSingleLine(true); t.setEllipsize(android.text.TextUtils.TruncateAt.END);
         t.setTextDirection(View.TEXT_DIRECTION_ANY_RTL);
         LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-1, -2);
         p.topMargin = dp(14); p.bottomMargin = dp(6); p.setMarginStart(dp(4));
@@ -197,7 +197,7 @@ public class NotesActivity extends Activity {
         TextView n = new TextView(this);
         boolean has = a.note != null && !a.note.isEmpty();
         n.setText(has ? a.note : U.s(R.string.s258)); n.setTextSize(has ? 15 : 13); n.setTextColor(has ? U.INK : U.MUTED);
-        n.setMaxLines(2); n.setEllipsize(android.text.TextUtils.TruncateAt.END); n.setGravity(Gravity.START);
+        n.setMaxLines(2); n.setEllipsize(android.text.TextUtils.TruncateAt.END); n.setGravity(Gravity.START); n.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
         n.setTextDirection(View.TEXT_DIRECTION_ANY_RTL);
         LinearLayout.LayoutParams np = new LinearLayout.LayoutParams(-1, -2); np.topMargin = dp(4);
         tx.addView(n, np);
@@ -228,10 +228,10 @@ public class NotesActivity extends Activity {
         LinearLayout tx = new LinearLayout(this);
         tx.setOrientation(LinearLayout.VERTICAL);
         TextView a = new TextView(this);
-        a.setText(m.name.isEmpty() ? U.f(R.string.page_n, m.page + 1) : m.name); a.setTextSize(16); a.setTypeface(Typeface.DEFAULT_BOLD); a.setTextColor(U.INK); a.setGravity(Gravity.START);
+        a.setText(m.name.isEmpty() ? U.f(R.string.page_n, m.page + 1) : m.name); a.setTextSize(16); a.setTypeface(Typeface.DEFAULT_BOLD); a.setTextColor(U.INK); a.setGravity(Gravity.START); a.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
         tx.addView(a);
         TextView d = new TextView(this);
-        d.setText((m.name.isEmpty() ? "" : U.f(R.string.page_n, m.page + 1) + " · ") + when(m.ts)); d.setTextSize(12); d.setTextColor(U.MUTED); d.setGravity(Gravity.START);
+        d.setText((m.name.isEmpty() ? "" : U.f(R.string.page_n, m.page + 1) + " · ") + when(m.ts)); d.setTextSize(12); d.setTextColor(U.MUTED); d.setGravity(Gravity.START); d.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
         tx.addView(d);
         LinearLayout.LayoutParams tp = new LinearLayout.LayoutParams(0, -2, 1); tp.setMarginStart(dp(12));
         r.addView(tx, tp);

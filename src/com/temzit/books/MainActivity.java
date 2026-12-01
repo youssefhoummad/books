@@ -399,7 +399,7 @@ public class MainActivity extends Activity {
     private TextView sectionTitle(String s) {
         TextView t = new TextView(this);
         t.setText(s); t.setTextSize(18); t.setTypeface(Typeface.DEFAULT_BOLD); t.setTextColor(U.INK);
-        t.setGravity(Gravity.START);
+        t.setGravity(Gravity.START); t.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
         return t;
     }
 
@@ -605,15 +605,15 @@ public class MainActivity extends Activity {
         LinearLayout tx = new LinearLayout(this);
         tx.setOrientation(LinearLayout.VERTICAL);
         TextView lab = new TextView(this);
-        lab.setText(U.s(R.string.s075)); lab.setTextSize(12); lab.setTextColor(U.MUTED); lab.setGravity(Gravity.START);
+        lab.setText(U.s(R.string.s075)); lab.setTextSize(12); lab.setTextColor(U.MUTED); lab.setGravity(Gravity.START); lab.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
         TextView t = new TextView(this);
         t.setText(U.disp(b.name)); t.setTextSize(20); t.setTypeface(Typeface.DEFAULT_BOLD); t.setTextColor(U.INK);
-        t.setMaxLines(3); t.setEllipsize(TextUtils.TruncateAt.END); t.setGravity(Gravity.START);
+        t.setMaxLines(3); t.setEllipsize(TextUtils.TruncateAt.END); t.setGravity(Gravity.START); t.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
         t.setTextDirection(View.TEXT_DIRECTION_ANY_RTL);
         TextView sub = new TextView(this);
-        sub.setText(U.f(R.string.page_of, b.lastPage + 1, b.pages)); sub.setTextSize(13); sub.setTextColor(U.MUTED); sub.setGravity(Gravity.START);
+        sub.setText(U.f(R.string.page_of, b.lastPage + 1, b.pages)); sub.setTextSize(13); sub.setTextColor(U.MUTED); sub.setGravity(Gravity.START); sub.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
         TextView pc = new TextView(this);
-        pc.setText(U.f(R.string.pct_done, pct(b))); pc.setTextSize(13); pc.setTextColor(U.INK); pc.setGravity(Gravity.START);
+        pc.setText(U.f(R.string.pct_done, pct(b))); pc.setTextSize(13); pc.setTextColor(U.INK); pc.setGravity(Gravity.START); pc.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
         tx.addView(lab); tx.addView(t); tx.addView(sub);
         LinearLayout.LayoutParams bl = new LinearLayout.LayoutParams(-1, dp(6));
         bl.topMargin = dp(12);
@@ -695,7 +695,7 @@ public class MainActivity extends Activity {
         tx.setOrientation(LinearLayout.VERTICAL);
         TextView t = new TextView(this);
         t.setText(U.disp(b.name)); t.setTextSize(15); t.setTypeface(Typeface.DEFAULT_BOLD); t.setTextColor(U.INK);
-        t.setMaxLines(2); t.setEllipsize(TextUtils.TruncateAt.END); t.setGravity(Gravity.START);
+        t.setMaxLines(2); t.setEllipsize(TextUtils.TruncateAt.END); t.setGravity(Gravity.START); t.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
         t.setTextDirection(View.TEXT_DIRECTION_ANY_RTL);
         tx.addView(t);
         ProgressBar pb = bar(b, 4);
@@ -703,7 +703,7 @@ public class MainActivity extends Activity {
         pl.topMargin = dp(8);
         tx.addView(pb, pl);
         TextView s = new TextView(this);
-        s.setText(progressText(b) + (b.fav ? "  ★" : "")); s.setTextSize(12); s.setTextColor(U.MUTED); s.setGravity(Gravity.START);
+        s.setText(progressText(b) + (b.fav ? "  ★" : "")); s.setTextSize(12); s.setTextColor(U.MUTED); s.setGravity(Gravity.START); s.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
         s.setTextDirection(View.TEXT_DIRECTION_ANY_RTL);
         LinearLayout.LayoutParams sl = new LinearLayout.LayoutParams(-2, -2);
         sl.topMargin = dp(6);
@@ -838,7 +838,7 @@ public class MainActivity extends Activity {
         in.addView(shelfRow(R.drawable.ic_add, U.s(R.string.s065), null, new Runnable() { public void run() { newShelfFor(null); } }, null, true));
         TextView hint = new TextView(this);
         hint.setText(U.s(R.string.s077));
-        hint.setTextSize(12); hint.setTextColor(U.MUTED); hint.setGravity(Gravity.START);
+        hint.setTextSize(12); hint.setTextColor(U.MUTED); hint.setGravity(Gravity.START); hint.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
         LinearLayout.LayoutParams hlp = new LinearLayout.LayoutParams(-2, -2); hlp.topMargin = dp(10);
         in.addView(hint, hlp);
         return col;
@@ -860,10 +860,10 @@ public class MainActivity extends Activity {
         LinearLayout tx = new LinearLayout(this);
         tx.setOrientation(LinearLayout.VERTICAL);
         TextView n = new TextView(this);
-        n.setText(name); n.setTextSize(16); n.setTypeface(Typeface.DEFAULT_BOLD); n.setTextColor(U.INK); n.setGravity(Gravity.START);
+        n.setText(name); n.setTextSize(16); n.setTypeface(Typeface.DEFAULT_BOLD); n.setTextColor(U.INK); n.setGravity(Gravity.START); n.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
         n.setSingleLine(true); n.setEllipsize(TextUtils.TruncateAt.END);
         TextView c = new TextView(this);
-        c.setText(U.q(R.plurals.books_n, books.size())); c.setTextSize(12); c.setTextColor(U.MUTED); c.setGravity(Gravity.START);
+        c.setText(U.q(R.plurals.books_n, books.size())); c.setTextSize(12); c.setTextColor(U.MUTED); c.setGravity(Gravity.START); c.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
         tx.addView(n); tx.addView(c);
         LinearLayout.LayoutParams tp = new LinearLayout.LayoutParams(0, -2, 1);
         tp.setMarginStart(dp(12));
@@ -889,7 +889,7 @@ public class MainActivity extends Activity {
         rp.topMargin = dp(16);
         if (sorted.isEmpty()) {
             TextView e = new TextView(this);
-            e.setText(U.s(R.string.s079)); e.setTextSize(13); e.setTextColor(U.MUTED); e.setGravity(Gravity.START);
+            e.setText(U.s(R.string.s079)); e.setTextSize(13); e.setTextColor(U.MUTED); e.setGravity(Gravity.START); e.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
             card.addView(e, rp);
         } else {
             HorizontalScrollView hs = new HorizontalScrollView(this);
@@ -916,12 +916,12 @@ public class MainActivity extends Activity {
         LinearLayout tx = new LinearLayout(this);
         tx.setOrientation(LinearLayout.VERTICAL);
         TextView n = new TextView(this);
-        n.setText(name); n.setTextSize(16); n.setTypeface(Typeface.DEFAULT_BOLD); n.setTextColor(U.INK); n.setGravity(Gravity.START);
+        n.setText(name); n.setTextSize(16); n.setTypeface(Typeface.DEFAULT_BOLD); n.setTextColor(U.INK); n.setGravity(Gravity.START); n.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
         n.setSingleLine(true); n.setEllipsize(TextUtils.TruncateAt.END);
         tx.addView(n);
         if (sub != null) {
             TextView t = new TextView(this);
-            t.setText(sub); t.setTextSize(13); t.setTextColor(U.MUTED); t.setGravity(Gravity.START);
+            t.setText(sub); t.setTextSize(13); t.setTextColor(U.MUTED); t.setGravity(Gravity.START); t.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
             tx.addView(t);
         }
         LinearLayout.LayoutParams tp = new LinearLayout.LayoutParams(0, -2, 1);
@@ -953,7 +953,7 @@ public class MainActivity extends Activity {
             outer.addView(padEdit(et), new LinearLayout.LayoutParams(-1, -2));
         }
         final TextView lab = new TextView(this);
-        lab.setTextSize(13); lab.setGravity(Gravity.START);
+        lab.setTextSize(13); lab.setGravity(Gravity.START); lab.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
         lab.setTextColor(0xFF8A8A8A);
         LinearLayout.LayoutParams lbp = new LinearLayout.LayoutParams(-1, -2);
         lbp.topMargin = dp(8); lbp.bottomMargin = dp(6); lbp.setMarginStart(dp(22));
@@ -1148,7 +1148,7 @@ public class MainActivity extends Activity {
         LinearLayout st = new LinearLayout(this);
         st.setGravity(Gravity.CENTER_VERTICAL);
         TextView lab = new TextView(this);
-        lab.setText(U.s(R.string.s176)); lab.setTextColor(U.INK); lab.setTextSize(14); lab.setGravity(Gravity.START);
+        lab.setText(U.s(R.string.s176)); lab.setTextColor(U.INK); lab.setTextSize(14); lab.setGravity(Gravity.START); lab.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
         st.addView(lab, new LinearLayout.LayoutParams(0, -2, 1));
         val.setTextColor(U.INK); val.setTextSize(15); val.setTypeface(Typeface.DEFAULT_BOLD); val.setGravity(Gravity.CENTER);
         View minus = stepBtn("\u2212", -5), plus = stepBtn("+", 5);
@@ -1225,7 +1225,7 @@ public class MainActivity extends Activity {
         bk.setOrientation(LinearLayout.VERTICAL);
         TextView bn = new TextView(this);
         bn.setText(U.s(R.string.s190));
-        bn.setTextColor(U.MUTED); bn.setTextSize(13); bn.setGravity(Gravity.START); bn.setLineSpacing(0, 1.2f);
+        bn.setTextColor(U.MUTED); bn.setTextSize(13); bn.setGravity(Gravity.START); bn.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START); bn.setLineSpacing(0, 1.2f);
         bk.addView(bn);
         LinearLayout br = new LinearLayout(this);
         br.addView(bkBtn(U.s(R.string.s191), new Runnable() { public void run() { backupExport(); } }), new LinearLayout.LayoutParams(0, dp(44), 1));
@@ -1247,7 +1247,7 @@ public class MainActivity extends Activity {
         xb.setOrientation(LinearLayout.VERTICAL);
         TextView xn = new TextView(this);
         xn.setText(U.s(R.string.s196));
-        xn.setTextColor(U.MUTED); xn.setTextSize(13); xn.setGravity(Gravity.START); xn.setLineSpacing(0, 1.2f);
+        xn.setTextColor(U.MUTED); xn.setTextSize(13); xn.setGravity(Gravity.START); xn.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START); xn.setLineSpacing(0, 1.2f);
         xb.addView(xn);
         LinearLayout.LayoutParams x1 = new LinearLayout.LayoutParams(-1, dp(44)); x1.topMargin = dp(12);
         xb.addView(bkBtn(U.s(R.string.s026), new Runnable() { public void run() { ExportHelper.pickFolder(MainActivity.this, ExportHelper.REQ_NOTED); } }), x1);
@@ -1256,7 +1256,7 @@ public class MainActivity extends Activity {
         in.addView(card(U.s(R.string.s197), null, xb));
         TextView about = new TextView(this);
         about.setText(U.f(R.string.about_text, U.ver(this)));
-        about.setTextColor(U.MUTED); about.setTextSize(13); about.setGravity(Gravity.START);
+        about.setTextColor(U.MUTED); about.setTextSize(13); about.setGravity(Gravity.START); about.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
         about.setLineSpacing(0, 1.2f);
         in.addView(card(U.s(R.string.s199), null, about));
         LinearLayout.LayoutParams tp = new LinearLayout.LayoutParams(-1, dp(44)); tp.topMargin = dp(4);
@@ -1279,7 +1279,7 @@ public class MainActivity extends Activity {
         c.setPadding(dp(16), dp(14), dp(16), dp(14));
         if (title != null) {
             TextView t = new TextView(this);
-            t.setText(title); t.setTextSize(15); t.setTypeface(Typeface.DEFAULT_BOLD); t.setTextColor(U.INK); t.setGravity(Gravity.START);
+            t.setText(title); t.setTextSize(15); t.setTypeface(Typeface.DEFAULT_BOLD); t.setTextColor(U.INK); t.setGravity(Gravity.START); t.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
             LinearLayout.LayoutParams tp = new LinearLayout.LayoutParams(-1, -2);
             tp.bottomMargin = dp(10);
             c.addView(t, tp);
@@ -1386,7 +1386,7 @@ public class MainActivity extends Activity {
         TextView t = new TextView(this);
         t.setText(U.disp(b.name)); t.setTextSize(14); t.setTypeface(Typeface.DEFAULT_BOLD); t.setTextColor(U.INK);
         t.setMaxLines(2); t.setEllipsize(TextUtils.TruncateAt.END); t.setMinLines(2);
-        t.setGravity(Gravity.START); t.setTextDirection(View.TEXT_DIRECTION_ANY_RTL);
+        t.setGravity(Gravity.START); t.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START); t.setTextDirection(View.TEXT_DIRECTION_ANY_RTL);
         if (!hide) info.addView(t);
         ProgressBar pb = bar(b, 4);
         LinearLayout.LayoutParams pl = new LinearLayout.LayoutParams(-1, dp(4));
@@ -1394,7 +1394,7 @@ public class MainActivity extends Activity {
         pb.setLayoutParams(pl);
         info.addView(pb);
         TextView s = new TextView(this);
-        s.setText(progressText(b)); s.setTextSize(12); s.setTextColor(U.MUTED); s.setGravity(Gravity.START);
+        s.setText(progressText(b)); s.setTextSize(12); s.setTextColor(U.MUTED); s.setGravity(Gravity.START); s.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
         s.setTextDirection(View.TEXT_DIRECTION_ANY_RTL);
         LinearLayout.LayoutParams sl = new LinearLayout.LayoutParams(-2, -2);
         sl.topMargin = dp(6);

@@ -77,7 +77,7 @@ public class StatsActivity extends Activity {
         c.setPadding(dp(18), dp(16), dp(18), dp(16));
         if (title != null) {
             TextView t = new TextView(this);
-            t.setText(title); t.setTextSize(15); t.setTypeface(Typeface.DEFAULT_BOLD); t.setTextColor(U.INK); t.setGravity(Gravity.START);
+            t.setText(title); t.setTextSize(15); t.setTypeface(Typeface.DEFAULT_BOLD); t.setTextColor(U.INK); t.setGravity(Gravity.START); t.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
             LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-1, -2); p.bottomMargin = dp(10);
             c.addView(t, p);
         }
@@ -89,7 +89,7 @@ public class StatsActivity extends Activity {
 
     private TextView txt(String s, int size, boolean bold, int color) {
         TextView t = new TextView(this);
-        t.setText(s); t.setTextSize(size); t.setTextColor(color); t.setGravity(Gravity.START);
+        t.setText(s); t.setTextSize(size); t.setTextColor(color); t.setGravity(Gravity.START); t.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
         if (bold) t.setTypeface(Typeface.DEFAULT_BOLD);
         return t;
     }

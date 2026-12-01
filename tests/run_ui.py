@@ -117,5 +117,30 @@ for rot in rots:
                 r = dump(f'{out}/{tag}-5-switched.xml'); shot(f'{out}/{tag}-5-switched.png')
                 check(find(r, 'Settings') is not None and find(r, 'Home') is not None, f'{tag}: choosing English in Settings switches the live UI to English')
             else: check(False, f'{tag}: the English choice was not found in Settings')
+
+# mixed-language content: a shelf whose NAME is in the other script must stay start-aligned with the app layout direction
+def mixed_run(lang, name):
+    tag = f'{dev}-mixed-{lang}'
+    sh('shell', 'settings', 'put', 'system', 'user_rotation', '0'); sh('shell', 'am', 'force-stop', PKG)
+    ra('echo \'<?xml version="1.0" encoding="utf-8" standalone="yes" ?><map><boolean name="intro_done" value="true" /><int name="lang" value="%d" /></map>\' > shared_prefs/reader.xml' % (0 if lang == 'ar' else 1))
+    hexname = name.encode('utf-8').hex()
+    r = ra("sqlite3 databases/qari.db \"INSERT INTO shelves(name,pos,icon) VALUES (CAST(X'%s' AS TEXT),99,0)\"" % hexname)
+    check(r.returncode == 0, f'{tag}: test setup: shelf with a {"Latin" if lang == "ar" else "Arabic"} name inserted ({(r.stderr or r.stdout).strip()[:80]})')
+    sh('shell', 'am', 'start', '-a', 'android.intent.action.MAIN', '-c', 'android.intent.category.LAUNCHER', '-n', PKG + '/.MainActivity'); wait_focus(PKG, 60)
+    wait_for(lambda r: all(find(r, t) for t in NAV[lang]), f'{out}/tmp.xml', 40)
+    tap(dump(f'{out}/tmp.xml'), NAV[lang][1]); time.sleep(2)
+    r = wait_for(lambda r: find(r, name) is not None, f'{out}/tmp.xml', 20); shot(f'{out}/{tag}-shelves.png'); dump(f'{out}/{tag}-shelves.xml')
+    nm = find(r, name)
+    if not nm: check(False, f'{tag}: shelf name "{name}" visible on the Shelves screen'); return
+    below = [n for n in nodes(r) if n['text'] and n['text'] != name and nm['cy'] < n['cy'] < nm['cy'] + 130 and abs(n['x1'] - nm['x1']) < 400]
+    cnt = min(below, key=lambda n: n['cy'] - nm['cy']) if below else None
+    check(cnt is not None, f'{tag}: the book count sits under the shelf name')
+    if cnt:
+        edge = 'left' if lang == 'en' else 'right'
+        same = abs(nm['x1'] - cnt['x1']) < 40 if lang == 'en' else abs(nm['x2'] - cnt['x2']) < 40
+        check(same, f'{tag}: shelf name and its book count share the {edge} (start) edge: name x={nm["x1"]}..{nm["x2"]}, count x={cnt["x1"]}..{cnt["x2"]}')
+    sh('shell', 'am', 'force-stop', PKG)
+mixed_run('en', 'اللغة العربية')
+mixed_run('ar', 'Novels')
 open(f'{out}/results.txt', 'w').write('\n'.join(res) + '\n')
 sys.exit(1 if any(x.startswith('FAIL') for x in res) else 0)
