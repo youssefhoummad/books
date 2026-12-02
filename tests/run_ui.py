@@ -64,10 +64,22 @@ def intro_run(tag, lang, prefs):
 # first run, no saved choice, English system language: English tour; then Arabic tour (explicit choice)
 intro_run(f'{dev}-firstrun-default', 'en', '')
 intro_run(f'{dev}-firstrun-ar', 'ar', '<int name="lang" value="0" />')
+def force_rotation(rot, want_land):
+    """Force and verify the emulator rotation. A wm lock sent mid-transition can be dropped,
+    so set the setting, free, lock, then confirm the real screen bounds and retry."""
+    for attempt in range(8):
+        sh('shell', 'settings', 'put', 'system', 'user_rotation', rot)
+        sh('shell', 'wm', 'user-rotation', 'free'); time.sleep(1)
+        sh('shell', 'wm', 'user-rotation', 'lock', rot); time.sleep(3)
+        ns = nodes(dump(f'{out}/tmp.xml'))
+        if ns and (max(n['x2'] for n in ns) > max(n['y2'] for n in ns)) == want_land:
+            return True
+    return False
 for rot in rots:
     for lang, val in (('en', 1), ('ar', 0)):
         tag = f'{dev}-{"land" if rot == "1" else "port"}-{lang}'
-        sh('shell', 'settings', 'put', 'system', 'user_rotation', rot); sh('shell', 'wm', 'user-rotation', 'lock', '0' if rot == '1' else '1'); time.sleep(2); sh('shell', 'wm', 'user-rotation', 'lock', rot); time.sleep(3)
+        want_land = ((rot == '0') == NATURAL_LAND)   # phones rotate too since 5.18
+        if not force_rotation(rot, want_land): note(f'{tag}: emulator rotation could not be verified after 8 attempts')
         sh('shell', 'am', 'force-stop', PKG)
         ra('echo \'<?xml version="1.0" encoding="utf-8" standalone="yes" ?><map><boolean name="intro_done" value="true" /><int name="lang" value="%d" /></map>\' > shared_prefs/reader.xml' % val)
         sh('shell', 'am', 'start', '-a', 'android.intent.action.VIEW', '-d', 'file:///data/data/%s/files/sample.pdf' % PKG, '-t', 'application/pdf', '-n', PKG + '/.MainActivity')
@@ -77,7 +89,6 @@ for rot in rots:
         note(f'{tag}: first screen texts = {txt[:12]}')
         W = max(n['x2'] for n in nodes(r)); H = max(n['y2'] for n in nodes(r))
         is_tab = expect_rail
-        want_land = ((rot == '0') == NATURAL_LAND)   # phones rotate too since 5.18
         check((W > H) == want_land, f'{tag}: screen is {"landscape" if W > H else "portrait"} ({W}x{H}); expected {"landscape" if want_land else "portrait"} (rotation follows the system setting)')
         sh('shell', 'input', 'keyevent', '4'); wait_for(lambda r: all(find(r, t) for t in NAV[lang]), f'{out}/tmp.xml', 30)
         r = dump(f'{out}/{tag}-2-home.xml'); shot(f'{out}/{tag}-2-home.png')
