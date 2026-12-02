@@ -51,6 +51,14 @@ class U {
 
     static int dp(Context c, float v) { return Math.round(v * c.getResources().getDisplayMetrics().density); }
 
+    /** Orientation source of truth. The Configuration passed to the most recent onConfigurationChanged is always
+        current, while getResources() can lag behind (seen on a real phone: stale during the callback itself, and
+        stale again on the paused activity when returning from another screen). Every activity callback updates it;
+        a cold start falls back to the resources, which are fresh at process start. */
+    private static Configuration curCfg;
+    static void noteCfg(Configuration c) { curCfg = new Configuration(c); }
+    static Configuration cfg(android.content.res.Resources r) { return curCfg != null ? curCfg : r.getConfiguration(); }
+
     static GradientDrawable round(int color, float radiusDp, Context c) {
         GradientDrawable g = new GradientDrawable();
         g.setColor(color); g.setCornerRadius(dp(c, radiusDp * 0.4f));

@@ -34,8 +34,7 @@ public class IntroActivity extends Activity {
         show();
     }
     @Override protected void onSaveInstanceState(Bundle o) { super.onSaveInstanceState(o); o.putInt("step", step); }
-    private android.content.res.Configuration lastCfg;
-    @Override public void onConfigurationChanged(android.content.res.Configuration c) { super.onConfigurationChanged(c); lastCfg = new android.content.res.Configuration(c); show(); }
+    @Override public void onConfigurationChanged(android.content.res.Configuration c) { super.onConfigurationChanged(c); U.noteCfg(c); show(); }
     @Override public void onBackPressed() { if (step > 0) go(-1); else done(); }
 
     private float downX;
@@ -113,7 +112,7 @@ public class IntroActivity extends Activity {
         next.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { if (step == last) done(); else go(1); } });
         col.addView(next, new LinearLayout.LayoutParams(-1, dp(56)));
 
-        int w = dp(Math.min((lastCfg != null ? lastCfg : getResources().getConfiguration()).screenWidthDp, 520));
+        int w = dp(Math.min(U.cfg(getResources()).screenWidthDp, 520));
         holder.addView(col, new FrameLayout.LayoutParams(w, -1, Gravity.CENTER_HORIZONTAL));
     }
 }

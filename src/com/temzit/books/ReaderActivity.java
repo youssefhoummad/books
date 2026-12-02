@@ -164,9 +164,8 @@ public class ReaderActivity extends Activity {
         adjustBars();
     }
 
-    /** The configuration as of the latest onConfigurationChanged call; getResources() lags behind during the callback itself. */
-    private android.content.res.Configuration lastCfg;
-    private android.content.res.Configuration cfg() { return lastCfg != null ? lastCfg : getResources().getConfiguration(); }
+    /** The latest configuration seen process-wide: kept by U from the onConfigurationChanged parameter, which is always current, while getResources() can lag. */
+    private android.content.res.Configuration cfg() { return U.cfg(getResources()); }
 
     private boolean land() {
         android.content.res.Configuration c = cfg();
@@ -191,7 +190,7 @@ public class ReaderActivity extends Activity {
 
     @Override public void onConfigurationChanged(android.content.res.Configuration c) {
         super.onConfigurationChanged(c);
-        lastCfg = new android.content.res.Configuration(c);   // the parameter is current; getResources() lags behind during the callback
+        U.noteCfg(c);   // the parameter is current; getResources() lags behind during the callback
         adjustBars();
     }
 

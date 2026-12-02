@@ -27,6 +27,8 @@ ra('mkdir -p files shared_prefs')
 subprocess.run('adb exec-in run-as %s sh -c "cat > files/sample.pdf" < %s/sample.pdf' % (PKG, HERE), shell=True)
 _t = ra('echo ok > files/.probe && cat files/.probe && ls shared_prefs files')
 check(_t.stdout.startswith('ok'), 'test setup: run-as can write into the app data (%s)' % (_t.stderr.strip()[:80],))
+_t2 = ra("sqlite3 databases/qari.db \"DELETE FROM books WHERE uri LIKE '%%/sample.pdf'; INSERT INTO books(uri,name,pages,last_opened,added,fname) VALUES ('file:///data/data/%s/files/sample.pdf','12345',3,1,1,'sample.pdf')\"" % PKG)
+check(_t2.returncode == 0, 'test setup: a readable book is seeded on the home screen (%s)' % ((_t2.stderr or _t2.stdout).strip()[:80],))
 INTRO = {'en': ['Your PDF library', 'Comfortable reading', 'Highlights, bookmarks and notes', 'Organize and track your progress'],
          'ar': ['مكتبتك من ملفات PDF', 'قراءة مريحة', 'تمييزات وعلامات وملاحظات', 'نظّم وتابع تقدمك']}
 BTN = {'en': ('', 'Next', 'Get started', 'Skip'), 'ar': ('', 'التالي', 'ابدأ', 'تخطي')}
@@ -163,6 +165,19 @@ if '1' in rots:
         nav_orientation(tag + ' (rotated live)', lang, r, expect_rail or not NATURAL_LAND)
         d = ra('cat files/diag.txt 2>/dev/null | tail -12')
         note(f'{tag}: diag ' + (d.stdout.strip().replace(chr(10), ' | ') or 'EMPTY'))
+        # his 5.19 bug path: rotated live at home, open a book, come back - the landscape layout must survive the return
+        r = dump(f'{out}/tmp.xml')
+        card = [n for n in nodes(r) if n['text'].startswith('Page ') or n['text'].startswith('صفحة ')]
+        if card and tap(r, card[0]['text']):
+            wait_for(lambda r: not all(find(r, t) for t in NAV[lang]), f'{out}/tmp.xml', 20); time.sleep(2)
+            r = dump(f'{out}/{tag}-6-reader.xml'); shot(f'{out}/{tag}-6-reader.png')
+            check(not all(find(r, t) for t in NAV[lang]), f'{tag}: the book opened in the reader')
+            sh('shell', 'input', 'keyevent', '4'); time.sleep(2)
+            wait_for(lambda r: all(find(r, t) for t in NAV[lang]), f'{out}/tmp.xml', 20)
+            r = dump(f'{out}/{tag}-7-back.xml'); shot(f'{out}/{tag}-7-back.png')
+            nav_orientation(tag + ' (back from the reader, still rotated)', lang, r, expect_rail or not NATURAL_LAND)
+        else:
+            check(False, f'{tag}: the continue-reading card was not found on the rotated home screen')
 # mixed-language content: a shelf whose NAME is in the other script must stay start-aligned with the app layout direction
 def mixed_run(lang, name):
     tag = f'{dev}-mixed-{lang}'

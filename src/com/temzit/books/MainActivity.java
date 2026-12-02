@@ -78,10 +78,10 @@ public class MainActivity extends Activity {
     @Override protected void onSaveInstanceState(Bundle o) { super.onSaveInstanceState(o); o.putInt("tab", tab); o.putLong("shelfView", shelfView); }
 
     @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); setIntent(i); handleIntent(i); }
-    @Override protected void onResume() { super.onResume(); lastCfg = null; render(); }   // fresh resources on return
+    @Override protected void onResume() { super.onResume(); render(); }   // renders from the latest known configuration (U.cfg); resources can be stale here
     @Override public void onConfigurationChanged(android.content.res.Configuration c) {
         super.onConfigurationChanged(c);
-        lastCfg = new android.content.res.Configuration(c);   // the parameter is current; getResources() lags behind during the callback
+        U.noteCfg(c);   // the parameter is current; getResources() lags behind during the callback
         render();
     }
 
@@ -93,9 +93,8 @@ public class MainActivity extends Activity {
         else super.onBackPressed();
     }
 
-    /** The configuration as of the latest onConfigurationChanged call. getResources() lags behind during the callback itself, so the parameter is kept and consulted by every orientation decision. */
-    private android.content.res.Configuration lastCfg;
-    private android.content.res.Configuration cfg() { return lastCfg != null ? lastCfg : getResources().getConfiguration(); }
+    /** The latest configuration seen process-wide: kept by U from the onConfigurationChanged parameter, which is always current, while getResources() can lag. */
+    private android.content.res.Configuration cfg() { return U.cfg(getResources()); }
 
     private int cols() {
         float wdp = cfg().screenWidthDp;
