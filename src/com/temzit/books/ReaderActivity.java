@@ -165,8 +165,8 @@ public class ReaderActivity extends Activity {
     }
 
     private boolean land() {
-        android.util.DisplayMetrics m = getResources().getDisplayMetrics();
-        return m.widthPixels > m.heightPixels && m.heightPixels / m.density < 520;
+        android.content.res.Configuration c = getResources().getConfiguration();   // Configuration, not DisplayMetrics: metrics lag behind during onConfigurationChanged
+        return c.screenWidthDp > c.screenHeightDp && c.screenHeightDp < 520;
     }
 
     /** Landscape: slimmer top bar and a compact centred bottom bar so the page keeps its height. */

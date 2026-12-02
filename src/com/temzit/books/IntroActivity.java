@@ -112,7 +112,7 @@ public class IntroActivity extends Activity {
         next.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { if (step == last) done(); else go(1); } });
         col.addView(next, new LinearLayout.LayoutParams(-1, dp(56)));
 
-        int w = Math.min(getResources().getDisplayMetrics().widthPixels, dp(520));
+        int w = dp(Math.min(getResources().getConfiguration().screenWidthDp, 520));
         holder.addView(col, new FrameLayout.LayoutParams(w, -1, Gravity.CENTER_HORIZONTAL));
     }
 }

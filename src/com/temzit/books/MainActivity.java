@@ -69,8 +69,6 @@ public class MainActivity extends Activity {
         db = new Db(this);
         if (b != null) { tab = b.getInt("tab", 0); shelfView = b.getLong("shelfView", NONE); }
         buildShell();
-        android.util.DisplayMetrics dm = getResources().getDisplayMetrics();
-        U.diag(this, "onCreate metrics=" + dm.widthPixels + "x" + dm.heightPixels + " land=" + land());
         render();
         if (b == null) handleIntent(getIntent());
         if (b == null && IntroActivity.shouldShow(this) && (getIntent() == null || Intent.ACTION_MAIN.equals(getIntent().getAction())))
@@ -81,13 +79,7 @@ public class MainActivity extends Activity {
 
     @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); setIntent(i); handleIntent(i); }
     @Override protected void onResume() { super.onResume(); render(); }
-    @Override public void onConfigurationChanged(android.content.res.Configuration c) {
-        super.onConfigurationChanged(c);
-        android.util.DisplayMetrics m = getResources().getDisplayMetrics();
-        U.diag(this, "onConfigurationChanged orient=" + c.orientation + " cfg=" + c.screenWidthDp + "x" + c.screenHeightDp + " metrics=" + m.widthPixels + "x" + m.heightPixels);
-        render();
-        U.diag(this, "render done rail=" + rail());
-    }
+    @Override public void onConfigurationChanged(android.content.res.Configuration c) { super.onConfigurationChanged(c); render(); }
 
     @Override public void onBackPressed() {
         if (!sel.isEmpty()) { sel.clear(); render(); }
@@ -98,22 +90,21 @@ public class MainActivity extends Activity {
     }
 
     private int cols() {
-        float wdp = getResources().getDisplayMetrics().widthPixels / getResources().getDisplayMetrics().density;
+        float wdp = getResources().getConfiguration().screenWidthDp;
         if (rail()) wdp -= 92;
         return Math.max(3, (int) (wdp / 118));
     }
 
     /** Tablet: smallest screen side is at least 600 dp. */
     private boolean tablet() {
-        android.util.DisplayMetrics m = getResources().getDisplayMetrics();
-        return Math.min(m.widthPixels, m.heightPixels) / m.density >= 600;
+        return getResources().getConfiguration().smallestScreenWidthDp >= 600;
     }
     /** The navigation lives in a side rail on landscape phones and on tablets. */
     private boolean rail() { return land() || tablet(); }
-    /** Landscape phone: short screen, navigation becomes a side rail. */
+    /** Landscape phone: short screen, navigation becomes a side rail. Read from the Configuration, not DisplayMetrics: metrics lag behind during onConfigurationChanged. */
     private boolean land() {
-        android.util.DisplayMetrics m = getResources().getDisplayMetrics();
-        return m.widthPixels > m.heightPixels && m.heightPixels / m.density < 520;
+        android.content.res.Configuration c = getResources().getConfiguration();
+        return c.screenWidthDp > c.screenHeightDp && c.screenHeightDp < 520;
     }
     /** Bottom padding that clears the floating bar in portrait; small in landscape. */
     private int botPad(int portraitDp) { return dp(rail() ? 20 : portraitDp); }
@@ -1302,7 +1293,7 @@ public class MainActivity extends Activity {
 
     // ---------- Book grid with selection ----------
     private int favCols() {
-        float wdp = getResources().getDisplayMetrics().widthPixels / getResources().getDisplayMetrics().density;
+        float wdp = getResources().getConfiguration().screenWidthDp;
         if (rail()) wdp -= 92;
         return wdp < 600 ? 2 : Math.max(3, (int) (wdp / 200f));   // phones: 2 big columns; wider screens adapt
     }
@@ -1338,7 +1329,7 @@ public class MainActivity extends Activity {
     private View card(final Db.Book b, final List<Db.Book> data) { return card(b, data, cols()); }
     private View card(final Db.Book b, final List<Db.Book> data, int n) {
         int sp = dp(n <= 2 ? 8 : 12);
-        int cw = ((getResources().getDisplayMetrics().widthPixels - (rail() ? dp(92) : 0)) - sp * (n + 1)) / n;
+        int cw = ((dp(getResources().getConfiguration().screenWidthDp) - (rail() ? dp(92) : 0)) - sp * (n + 1)) / n;
         final boolean selected = sel.contains(b.id);
         final boolean selecting = !sel.isEmpty();
         final boolean hide = Warm.prefs(this).getBoolean("hideTitle", false);

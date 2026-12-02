@@ -117,10 +117,6 @@ class U {
         a.setRequestedOrientation(android.content.pm.ActivityInfo.SCREEN_ORIENTATION_FULL_USER);
     }
 
-    /** TEMP CI diagnostic - removed before release. */
-    static void diag(android.content.Context c, String m) {
-        try { java.io.FileOutputStream f = new java.io.FileOutputStream(new java.io.File(c.getFilesDir(), "diag.txt"), true); f.write((m + "\n").getBytes("UTF-8")); f.close(); } catch (Exception e) {}
-    }
     static int dir() { return isRtl() ? View.LAYOUT_DIRECTION_RTL : View.LAYOUT_DIRECTION_LTR; }   // explicit: LOCALE follows the system default locale, not the in-app language
     static void rtl(View v) { v.setLayoutDirection(dir()); }
     static void rtlDialog(AlertDialog d) {
