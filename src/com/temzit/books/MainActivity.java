@@ -78,8 +78,12 @@ public class MainActivity extends Activity {
     @Override protected void onSaveInstanceState(Bundle o) { super.onSaveInstanceState(o); o.putInt("tab", tab); o.putLong("shelfView", shelfView); }
 
     @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); setIntent(i); handleIntent(i); }
-    @Override protected void onResume() { super.onResume(); render(); }
-    @Override public void onConfigurationChanged(android.content.res.Configuration c) { super.onConfigurationChanged(c); render(); }
+    @Override protected void onResume() { super.onResume(); lastCfg = null; render(); }   // fresh resources on return
+    @Override public void onConfigurationChanged(android.content.res.Configuration c) {
+        super.onConfigurationChanged(c);
+        lastCfg = new android.content.res.Configuration(c);   // the parameter is current; getResources() lags behind during the callback
+        render();
+    }
 
     @Override public void onBackPressed() {
         if (!sel.isEmpty()) { sel.clear(); render(); }
@@ -89,21 +93,25 @@ public class MainActivity extends Activity {
         else super.onBackPressed();
     }
 
+    /** The configuration as of the latest onConfigurationChanged call. getResources() lags behind during the callback itself, so the parameter is kept and consulted by every orientation decision. */
+    private android.content.res.Configuration lastCfg;
+    private android.content.res.Configuration cfg() { return lastCfg != null ? lastCfg : getResources().getConfiguration(); }
+
     private int cols() {
-        float wdp = getResources().getConfiguration().screenWidthDp;
+        float wdp = cfg().screenWidthDp;
         if (rail()) wdp -= 92;
         return Math.max(3, (int) (wdp / 118));
     }
 
     /** Tablet: smallest screen side is at least 600 dp. */
     private boolean tablet() {
-        return getResources().getConfiguration().smallestScreenWidthDp >= 600;
+        return cfg().smallestScreenWidthDp >= 600;
     }
     /** The navigation lives in a side rail on landscape phones and on tablets. */
     private boolean rail() { return land() || tablet(); }
     /** Landscape phone: short screen, navigation becomes a side rail. Read from the Configuration, not DisplayMetrics: metrics lag behind during onConfigurationChanged. */
     private boolean land() {
-        android.content.res.Configuration c = getResources().getConfiguration();
+        android.content.res.Configuration c = cfg();
         return c.screenWidthDp > c.screenHeightDp && c.screenHeightDp < 520;
     }
     /** Bottom padding that clears the floating bar in portrait; small in landscape. */
@@ -1293,7 +1301,7 @@ public class MainActivity extends Activity {
 
     // ---------- Book grid with selection ----------
     private int favCols() {
-        float wdp = getResources().getConfiguration().screenWidthDp;
+        float wdp = cfg().screenWidthDp;
         if (rail()) wdp -= 92;
         return wdp < 600 ? 2 : Math.max(3, (int) (wdp / 200f));   // phones: 2 big columns; wider screens adapt
     }
@@ -1329,7 +1337,7 @@ public class MainActivity extends Activity {
     private View card(final Db.Book b, final List<Db.Book> data) { return card(b, data, cols()); }
     private View card(final Db.Book b, final List<Db.Book> data, int n) {
         int sp = dp(n <= 2 ? 8 : 12);
-        int cw = ((dp(getResources().getConfiguration().screenWidthDp) - (rail() ? dp(92) : 0)) - sp * (n + 1)) / n;
+        int cw = ((dp(cfg().screenWidthDp) - (rail() ? dp(92) : 0)) - sp * (n + 1)) / n;
         final boolean selected = sel.contains(b.id);
         final boolean selecting = !sel.isEmpty();
         final boolean hide = Warm.prefs(this).getBoolean("hideTitle", false);
