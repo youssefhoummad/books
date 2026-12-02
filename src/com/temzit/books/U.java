@@ -112,10 +112,9 @@ class U {
         f.addView(v, new android.widget.FrameLayout.LayoutParams(Math.min(m.widthPixels, dp(c, 680)), -1, Gravity.CENTER_HORIZONTAL));
         return f;
     }
-    /** Rotation follows the system auto-rotate setting (since 5.18 phones rotate again). */
+    /** Rotation follows the system auto-rotate setting: the app rotates when auto-rotate is on and stays upright when it is off, on phones and tablets. 5.19: FULL_USER - some phones treat UNSPECIFIED as portrait-locked. */
     static void orient(android.app.Activity a) {
-        // Rotation follows the system auto-rotate setting on phones and tablets (the v5.15 portrait lock is removed).
-        a.setRequestedOrientation(android.content.pm.ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED);
+        a.setRequestedOrientation(android.content.pm.ActivityInfo.SCREEN_ORIENTATION_FULL_USER);
     }
 
     static int dir() { return isRtl() ? View.LAYOUT_DIRECTION_RTL : View.LAYOUT_DIRECTION_LTR; }   // explicit: LOCALE follows the system default locale, not the in-app language

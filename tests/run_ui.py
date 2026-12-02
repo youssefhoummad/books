@@ -132,6 +132,27 @@ for rot in rots:
                 check(find(r, 'Settings') is not None and find(r, 'Home') is not None, f'{tag}: choosing English in Settings switches the live UI to English')
             else: check(False, f'{tag}: the English choice was not found in Settings')
 
+def nav_orientation(tag, lang, r, exp_rail):
+    ns = nodes(r); labels = {n['text']: n for n in ns if n['text']}
+    navs = [labels.get(t) for t in NAV[lang]]
+    if not all(navs): check(False, f'{tag}: all four navigation labels present in {lang}'); return
+    horizontal = abs(navs[0]['cy'] - navs[3]['cy']) < abs(navs[0]['cx'] - navs[3]['cx'])
+    check(horizontal != exp_rail, f'{tag}: navigation is a {"bottom bar" if horizontal else "side rail"} (expected {"side rail" if exp_rail else "bottom bar"})')
+# live rotation with the app in the foreground (his real path): the layout must adapt without a relaunch
+if '1' in rots:
+    for lang, val in (('en', 1), ('ar', 0)):
+        tag = f'{dev}-live-{lang}'
+        force_rotation('0', NATURAL_LAND)
+        sh('shell', 'am', 'force-stop', PKG)
+        ra('echo \'<?xml version="1.0" encoding="utf-8" standalone="yes" ?><map><boolean name="intro_done" value="true" /><int name="lang" value="%d" /></map>\' > shared_prefs/reader.xml' % val)
+        sh('shell', 'am', 'start', '-a', 'android.intent.action.MAIN', '-c', 'android.intent.category.LAUNCHER', '-n', PKG + '/.MainActivity')
+        wait_focus(PKG, 60); time.sleep(4)
+        wait_for(lambda r: all(find(r, t) for t in NAV[lang]), f'{out}/tmp.xml', 30)
+        r = dump(f'{out}/{tag}-1-first.xml'); shot(f'{out}/{tag}-1-first.png')
+        nav_orientation(tag + ' (natural orientation, fresh launch)', lang, r, expect_rail or NATURAL_LAND)
+        force_rotation('1', not NATURAL_LAND); time.sleep(3)   # the app keeps running and must re-layout itself
+        r = dump(f'{out}/{tag}-2-rotated.xml'); shot(f'{out}/{tag}-2-rotated.png')
+        nav_orientation(tag + ' (rotated live)', lang, r, expect_rail or not NATURAL_LAND)
 # mixed-language content: a shelf whose NAME is in the other script must stay start-aligned with the app layout direction
 def mixed_run(lang, name):
     tag = f'{dev}-mixed-{lang}'
