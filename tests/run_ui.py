@@ -110,7 +110,7 @@ for rot in rots:
             r = dump(f'{out}/{tag}-4-settings{k}.xml'); shot(f'{out}/{tag}-4-settings{k}.png')
             if lang == 'en':
                 ns2 = nodes(r)
-                bad = [n['text'] for n in ns2 if AR.search(n['text']) and n['text'] not in ('العربية',) and len(n['text']) > 1]
+                bad = [n['text'] for n in ns2 if AR.search(n['text']) and n['text'] not in ('العربية', 'اللغة · Language') and len(n['text']) > 1]
                 check(not bad, f'{tag}: no Arabic text on settings page {k} in English mode {bad[:5]}')
         if lang == 'ar':
             for _k in range(8):   # scroll up until the language card is on screen
