@@ -67,7 +67,7 @@ intro_run(f'{dev}-firstrun-ar', 'ar', '<int name="lang" value="0" />')
 for rot in rots:
     for lang, val in (('en', 1), ('ar', 0)):
         tag = f'{dev}-{"land" if rot == "1" else "port"}-{lang}'
-        sh('shell', 'settings', 'put', 'system', 'user_rotation', rot); sh('shell', 'wm', 'user-rotation', 'lock', rot); time.sleep(3)
+        sh('shell', 'settings', 'put', 'system', 'user_rotation', rot); sh('shell', 'wm', 'user-rotation', 'lock', '0' if rot == '1' else '1'); time.sleep(2); sh('shell', 'wm', 'user-rotation', 'lock', rot); time.sleep(3)
         sh('shell', 'am', 'force-stop', PKG)
         ra('echo \'<?xml version="1.0" encoding="utf-8" standalone="yes" ?><map><boolean name="intro_done" value="true" /><int name="lang" value="%d" /></map>\' > shared_prefs/reader.xml' % val)
         sh('shell', 'am', 'start', '-a', 'android.intent.action.VIEW', '-d', 'file:///data/data/%s/files/sample.pdf' % PKG, '-t', 'application/pdf', '-n', PKG + '/.MainActivity')
