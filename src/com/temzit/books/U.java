@@ -112,11 +112,12 @@ class U {
         f.addView(v, new android.widget.FrameLayout.LayoutParams(Math.min(m.widthPixels, dp(c, 680)), -1, Gravity.CENTER_HORIZONTAL));
         return f;
     }
-    /** Phones are portrait-only; tablets (smallest width 600 dp or more) may rotate. */
+    /** Rotation follows the system auto-rotate setting (since 5.18 phones rotate again). */
     static void orient(android.app.Activity a) {
-        boolean tab = a.getResources().getConfiguration().smallestScreenWidthDp >= 600;
-        a.setRequestedOrientation(tab ? android.content.pm.ActivityInfo.SCREEN_ORIENTATION_FULL_USER : android.content.pm.ActivityInfo.SCREEN_ORIENTATION_PORTRAIT);
+        // Rotation follows the system auto-rotate setting on phones and tablets (the v5.15 portrait lock is removed).
+        a.setRequestedOrientation(android.content.pm.ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED);
     }
+
     static int dir() { return isRtl() ? View.LAYOUT_DIRECTION_RTL : View.LAYOUT_DIRECTION_LTR; }   // explicit: LOCALE follows the system default locale, not the in-app language
     static void rtl(View v) { v.setLayoutDirection(dir()); }
     static void rtlDialog(AlertDialog d) {

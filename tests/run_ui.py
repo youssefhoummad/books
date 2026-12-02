@@ -77,8 +77,8 @@ for rot in rots:
         note(f'{tag}: first screen texts = {txt[:12]}')
         W = max(n['x2'] for n in nodes(r)); H = max(n['y2'] for n in nodes(r))
         is_tab = expect_rail
-        want_land = is_tab and ((rot == '0') == NATURAL_LAND)
-        check((W > H) == want_land, f'{tag}: screen is {"landscape" if W > H else "portrait"} ({W}x{H}); expected {"landscape" if want_land else "portrait"} ({"tablet may rotate" if is_tab else "phone is portrait-locked"})')
+        want_land = ((rot == '0') == NATURAL_LAND)   # phones rotate too since 5.18
+        check((W > H) == want_land, f'{tag}: screen is {"landscape" if W > H else "portrait"} ({W}x{H}); expected {"landscape" if want_land else "portrait"} (rotation follows the system setting)')
         sh('shell', 'input', 'keyevent', '4'); wait_for(lambda r: all(find(r, t) for t in NAV[lang]), f'{out}/tmp.xml', 30)
         r = dump(f'{out}/{tag}-2-home.xml'); shot(f'{out}/{tag}-2-home.png')
         ns = nodes(r); labels = {n['text']: n for n in ns if n['text']}
@@ -86,7 +86,8 @@ for rot in rots:
         check(all(navs), f'{tag}: all four navigation labels present in {lang}')
         if all(navs):
             horizontal = abs(navs[0]['cy'] - navs[3]['cy']) < abs(navs[0]['cx'] - navs[3]['cx'])
-            check(horizontal != expect_rail, f'{tag}: navigation is a {"bottom bar" if horizontal else "side rail"} (expected {"side rail" if expect_rail else "bottom bar"})')
+            exp_rail = expect_rail or want_land
+            check(horizontal != exp_rail, f'{tag}: navigation is a {"bottom bar" if horizontal else "side rail"} (expected {"side rail" if exp_rail else "bottom bar"})')
             if horizontal:
                 home_left = navs[0]['cx'] < navs[3]['cx']
                 check(home_left == (lang == 'en'), f'{tag}: bottom bar order is {"left-to-right" if home_left else "right-to-left"} (expected {"LTR" if lang == "en" else "RTL"})')

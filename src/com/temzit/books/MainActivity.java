@@ -104,7 +104,8 @@ public class MainActivity extends Activity {
     private boolean rail() { return land() || tablet(); }
     /** Landscape phone: short screen, navigation becomes a side rail. */
     private boolean land() {
-        return false; // phones are portrait-only (locked in onCreate); tablets use the side rail instead of the landscape-phone path
+        android.util.DisplayMetrics m = getResources().getDisplayMetrics();
+        return m.widthPixels > m.heightPixels && m.heightPixels / m.density < 520;
     }
     /** Bottom padding that clears the floating bar in portrait; small in landscape. */
     private int botPad(int portraitDp) { return dp(rail() ? 20 : portraitDp); }

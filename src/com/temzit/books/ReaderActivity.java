@@ -165,7 +165,8 @@ public class ReaderActivity extends Activity {
     }
 
     private boolean land() {
-        return false; // phones are portrait-only (locked in onCreate); tablets use the side rail instead of the landscape-phone path
+        android.util.DisplayMetrics m = getResources().getDisplayMetrics();
+        return m.widthPixels > m.heightPixels && m.heightPixels / m.density < 520;
     }
 
     /** Landscape: slimmer top bar and a compact centred bottom bar so the page keeps its height. */

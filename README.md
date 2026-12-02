@@ -14,11 +14,11 @@
   </tr>
 </table>
 
-Offline Android PDF reader. Package `com.temzit.books`, version 5.17 (code 58). No INTERNET permission.
+Offline Android PDF reader. Package `com.temzit.books`, version 5.18 (code 59). No INTERNET permission.
 
 Build: needs JDK 17 and Android SDK build-tools 34 + platform android-34 in `~/sdk/root`.
 Signing key is not in this repo. Run:
 
-    VC=58 VN=5.17 KS=/path/to/qari.jks KSPASS=... ./build.sh
+    VC=59 VN=5.18 KS=/path/to/qari.jks KSPASS=... ./build.sh
 
 Use the same key for every release so updates install in place.
