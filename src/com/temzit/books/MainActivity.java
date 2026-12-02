@@ -317,6 +317,7 @@ public class MainActivity extends Activity {
         ((ViewGroup) sv).setClipToPadding(false);
         LinearLayout.LayoutParams lp = (LinearLayout.LayoutParams) sc.getLayoutParams();
         lp.topMargin = -hd;
+        lp.weight = 0; lp.height = -1;   // 5.21: with weight the scroller got the remaining height, which excludes the pulled-up header band, so its bottom 56 dp was cut off; match_parent plus the negative margin spans the whole screen
         sc.setLayoutParams(lp);
         h.setTranslationZ(dp(4));
     }

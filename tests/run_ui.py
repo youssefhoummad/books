@@ -176,6 +176,18 @@ if '1' in rots:
             wait_for(lambda r: all(find(r, t) for t in NAV[lang]), f'{out}/tmp.xml', 20)
             r = dump(f'{out}/{tag}-7-back.xml'); shot(f'{out}/{tag}-7-back.png')
             nav_orientation(tag + ' (back from the reader, still rotated)', lang, r, expect_rail or not NATURAL_LAND)
+            # 5.21: the home scroller must span the whole screen in landscape and the shelf tiles below the card must be reachable
+            ns_all = nodes(r); Hs = max(n['y2'] for n in ns_all); Ws = max(n['x2'] for n in ns_all)
+            svs = [n for n in r.iter('node') if n.get('class', '').endswith('ScrollView')]
+            sv_b = [int(x) for x in re.findall(r'\d+', svs[0].get('bounds'))] if svs else None
+            check(sv_b is not None and sv_b[3] >= Hs * 0.9, f'{tag}: the home scroller reaches the bottom of the screen (scroller bottom {sv_b[3] if sv_b else None} of {Hs})')
+            tile_txt = {'en': 'Create a shelf', 'ar': 'أنشئ رفًا'}[lang]
+            for _k in range(4):
+                if find(dump(f'{out}/tmp.xml'), tile_txt): break
+                sh('shell', 'input', 'swipe', str(Ws // 2), str(int(Hs * 0.8)), str(Ws // 2), str(int(Hs * 0.25)), '300'); time.sleep(1)
+            r = dump(f'{out}/{tag}-8-scrolled.xml'); shot(f'{out}/{tag}-8-scrolled.png')
+            t8 = find(r, tile_txt)
+            check(t8 is not None and t8['y2'] < Hs * 0.97, f'{tag}: the shelf tiles can be scrolled fully into view in landscape')
         else:
             check(False, f'{tag}: the continue-reading card was not found on the rotated home screen')
 # mixed-language content: a shelf whose NAME is in the other script must stay start-aligned with the app layout direction
