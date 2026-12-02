@@ -80,16 +80,23 @@ for rot in rots:
         tag = f'{dev}-{"land" if rot == "1" else "port"}-{lang}'
         want_land = ((rot == '0') == NATURAL_LAND)   # phones rotate too since 5.18
         if not force_rotation(rot, want_land): note(f'{tag}: emulator rotation could not be verified after 8 attempts')
-        sh('shell', 'am', 'force-stop', PKG)
-        ra('echo \'<?xml version="1.0" encoding="utf-8" standalone="yes" ?><map><boolean name="intro_done" value="true" /><int name="lang" value="%d" /></map>\' > shared_prefs/reader.xml' % val)
-        sh('shell', 'am', 'start', '-a', 'android.intent.action.VIEW', '-d', 'file:///data/data/%s/files/sample.pdf' % PKG, '-t', 'application/pdf', '-n', PKG + '/.MainActivity')
-        wait_focus(PKG, 60); time.sleep(5)
-        r = dump(f'{out}/{tag}-1-first.xml'); shot(f'{out}/{tag}-1-first.png')
-        txt = [n['text'] for n in nodes(r) if n['text']]
+        ok_orient = False
+        for attempt in range(3):
+            sh('shell', 'am', 'force-stop', PKG)
+            ra('echo \'<?xml version="1.0" encoding="utf-8" standalone="yes" ?><map><boolean name="intro_done" value="true" /><int name="lang" value="%d" /></map>\' > shared_prefs/reader.xml' % val)
+            sh('shell', 'am', 'start', '-a', 'android.intent.action.VIEW', '-d', 'file:///data/data/%s/files/sample.pdf' % PKG, '-t', 'application/pdf', '-n', PKG + '/.MainActivity')
+            wait_focus(PKG, 60); time.sleep(5)
+            r = dump(f'{out}/{tag}-1-first.xml'); shot(f'{out}/{tag}-1-first.png')
+            ns0 = nodes(r)
+            W = max(n['x2'] for n in ns0); H = max(n['y2'] for n in ns0)
+            if (W > H) == want_land: ok_orient = True; break
+            note(f'{tag}: launch came up {W}x{H}, expected {"landscape" if want_land else "portrait"} - re-forcing rotation and relaunching (attempt {attempt + 1})')
+            force_rotation(rot, want_land)
+            d0 = ra('tail -4 files/diag.txt 2>/dev/null'); note(f'{tag}: diag ' + (d0.stdout.strip().replace(chr(10), ' | ') or 'EMPTY'))
+        txt = [n['text'] for n in ns0 if n['text']]
         note(f'{tag}: first screen texts = {txt[:12]}')
-        W = max(n['x2'] for n in nodes(r)); H = max(n['y2'] for n in nodes(r))
         is_tab = expect_rail
-        check((W > H) == want_land, f'{tag}: screen is {"landscape" if W > H else "portrait"} ({W}x{H}); expected {"landscape" if want_land else "portrait"} (rotation follows the system setting)')
+        check(ok_orient, f'{tag}: screen is {"landscape" if W > H else "portrait"} ({W}x{H}); expected {"landscape" if want_land else "portrait"} (rotation follows the system setting)')
         sh('shell', 'input', 'keyevent', '4'); wait_for(lambda r: all(find(r, t) for t in NAV[lang]), f'{out}/tmp.xml', 30)
         r = dump(f'{out}/{tag}-2-home.xml'); shot(f'{out}/{tag}-2-home.png')
         ns = nodes(r); labels = {n['text']: n for n in ns if n['text']}
@@ -150,9 +157,12 @@ if '1' in rots:
         wait_for(lambda r: all(find(r, t) for t in NAV[lang]), f'{out}/tmp.xml', 30)
         r = dump(f'{out}/{tag}-1-first.xml'); shot(f'{out}/{tag}-1-first.png')
         nav_orientation(tag + ' (natural orientation, fresh launch)', lang, r, expect_rail or NATURAL_LAND)
+        ra(': > files/diag.txt')
         force_rotation('1', not NATURAL_LAND); time.sleep(3)   # the app keeps running and must re-layout itself
         r = dump(f'{out}/{tag}-2-rotated.xml'); shot(f'{out}/{tag}-2-rotated.png')
         nav_orientation(tag + ' (rotated live)', lang, r, expect_rail or not NATURAL_LAND)
+        d = ra('cat files/diag.txt 2>/dev/null | tail -12')
+        note(f'{tag}: diag ' + (d.stdout.strip().replace(chr(10), ' | ') or 'EMPTY'))
 # mixed-language content: a shelf whose NAME is in the other script must stay start-aligned with the app layout direction
 def mixed_run(lang, name):
     tag = f'{dev}-mixed-{lang}'

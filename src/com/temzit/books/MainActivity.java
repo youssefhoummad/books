@@ -69,6 +69,8 @@ public class MainActivity extends Activity {
         db = new Db(this);
         if (b != null) { tab = b.getInt("tab", 0); shelfView = b.getLong("shelfView", NONE); }
         buildShell();
+        android.util.DisplayMetrics dm = getResources().getDisplayMetrics();
+        U.diag(this, "onCreate metrics=" + dm.widthPixels + "x" + dm.heightPixels + " land=" + land());
         render();
         if (b == null) handleIntent(getIntent());
         if (b == null && IntroActivity.shouldShow(this) && (getIntent() == null || Intent.ACTION_MAIN.equals(getIntent().getAction())))
@@ -79,7 +81,13 @@ public class MainActivity extends Activity {
 
     @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); setIntent(i); handleIntent(i); }
     @Override protected void onResume() { super.onResume(); render(); }
-    @Override public void onConfigurationChanged(android.content.res.Configuration c) { super.onConfigurationChanged(c); render(); }
+    @Override public void onConfigurationChanged(android.content.res.Configuration c) {
+        super.onConfigurationChanged(c);
+        android.util.DisplayMetrics m = getResources().getDisplayMetrics();
+        U.diag(this, "onConfigurationChanged orient=" + c.orientation + " cfg=" + c.screenWidthDp + "x" + c.screenHeightDp + " metrics=" + m.widthPixels + "x" + m.heightPixels);
+        render();
+        U.diag(this, "render done rail=" + rail());
+    }
 
     @Override public void onBackPressed() {
         if (!sel.isEmpty()) { sel.clear(); render(); }
