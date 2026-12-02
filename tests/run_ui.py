@@ -31,7 +31,7 @@ INTRO = {'en': ['Your PDF library', 'Comfortable reading', 'Highlights, bookmark
          'ar': ['مكتبتك من ملفات PDF', 'قراءة مريحة', 'تمييزات وعلامات وملاحظات', 'نظّم وتابع تقدمك']}
 BTN = {'en': ('', 'Next', 'Get started', 'Skip'), 'ar': ('', 'التالي', 'ابدأ', 'تخطي')}
 def intro_run(tag, lang, prefs):
-    sh('shell', 'settings', 'put', 'system', 'user_rotation', '0'); sh('shell', 'am', 'force-stop', PKG)
+    sh('shell', 'settings', 'put', 'system', 'user_rotation', '0'); sh('shell', 'wm', 'user-rotation', 'lock', '0'); sh('shell', 'am', 'force-stop', PKG)
     ra('rm -f shared_prefs/reader.xml')
     if prefs: ra('echo \'<?xml version="1.0" encoding="utf-8" standalone="yes" ?><map>%s</map>\' > shared_prefs/reader.xml' % prefs)
     sh('shell', 'am', 'start', '-a', 'android.intent.action.MAIN', '-c', 'android.intent.category.LAUNCHER', '-n', PKG + '/.MainActivity'); wait_focus(PKG, 60)
@@ -67,7 +67,7 @@ intro_run(f'{dev}-firstrun-ar', 'ar', '<int name="lang" value="0" />')
 for rot in rots:
     for lang, val in (('en', 1), ('ar', 0)):
         tag = f'{dev}-{"land" if rot == "1" else "port"}-{lang}'
-        sh('shell', 'settings', 'put', 'system', 'user_rotation', rot)
+        sh('shell', 'settings', 'put', 'system', 'user_rotation', rot); sh('shell', 'wm', 'user-rotation', 'lock', rot); time.sleep(3)
         sh('shell', 'am', 'force-stop', PKG)
         ra('echo \'<?xml version="1.0" encoding="utf-8" standalone="yes" ?><map><boolean name="intro_done" value="true" /><int name="lang" value="%d" /></map>\' > shared_prefs/reader.xml' % val)
         sh('shell', 'am', 'start', '-a', 'android.intent.action.VIEW', '-d', 'file:///data/data/%s/files/sample.pdf' % PKG, '-t', 'application/pdf', '-n', PKG + '/.MainActivity')
@@ -124,7 +124,7 @@ for rot in rots:
 # mixed-language content: a shelf whose NAME is in the other script must stay start-aligned with the app layout direction
 def mixed_run(lang, name):
     tag = f'{dev}-mixed-{lang}'
-    sh('shell', 'settings', 'put', 'system', 'user_rotation', '0'); sh('shell', 'am', 'force-stop', PKG)
+    sh('shell', 'settings', 'put', 'system', 'user_rotation', '0'); sh('shell', 'wm', 'user-rotation', 'lock', '0'); sh('shell', 'am', 'force-stop', PKG)
     ra('echo \'<?xml version="1.0" encoding="utf-8" standalone="yes" ?><map><boolean name="intro_done" value="true" /><int name="lang" value="%d" /></map>\' > shared_prefs/reader.xml' % (0 if lang == 'ar' else 1))
     hexname = name.encode('utf-8').hex()
     r = ra("sqlite3 databases/qari.db \"INSERT INTO shelves(name,pos,icon) VALUES (CAST(X'%s' AS TEXT),99,0)\"" % hexname)
