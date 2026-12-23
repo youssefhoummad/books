@@ -237,9 +237,11 @@ def stats_run(lang):
     if not ok: return
     r = dump(f'{out}/{tag}-1-settings.xml')
     W = max(n['x2'] for n in nodes(r)); H = max(n['y2'] for n in nodes(r))
-    for _k in range(10):
-        if find(dump(f'{out}/tmp.xml'), STATS_BTN[lang]): break
-        sh('shell', 'input', 'swipe', str(W // 2), str(int(H * 0.75)), str(W // 2), str(int(H * 0.3)), '300'); time.sleep(1)
+    for _k in range(12):   # small steps, and stop only when the button sits clear of the floating navigation bar:
+        r = dump(f'{out}/tmp.xml')   # a button scrolled under the bar swallows the tap into a tab instead
+        n = find(r, STATS_BTN[lang])
+        if n is not None and n['cy'] < H - 220: break
+        sh('shell', 'input', 'swipe', str(W // 2), str(int(H * 0.72)), str(W // 2), str(int(H * 0.45)), '500'); time.sleep(2)
     if not tap(dump(f'{out}/tmp.xml'), STATS_BTN[lang]):
         check(False, f'{tag}: the {STATS_BTN[lang]} button was not found in Settings'); return
     r = wait_for(lambda r: find(r, STATS_TITLE[lang]) is not None, f'{out}/tmp.xml', 25)
