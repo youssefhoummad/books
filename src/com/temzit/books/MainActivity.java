@@ -7,7 +7,6 @@ import android.content.Intent;
 import android.database.Cursor;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
-import android.graphics.BitmapFactory;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.pdf.PdfRenderer;
@@ -57,7 +56,6 @@ public class MainActivity extends Activity {
     private final LinkedHashSet<Long> sel = new LinkedHashSet<>();
     private FrameLayout content;
     private LinearLayout nav;
-    private View fab;
     private final LruCache<String, Bitmap> covers = new LruCache<>(60);
     private int searchReturnTab = 0;
     private long lastKey = Long.MIN_VALUE;
@@ -119,10 +117,6 @@ public class MainActivity extends Activity {
     private void layoutNav() {
         FrameLayout.LayoutParams nl = (FrameLayout.LayoutParams) nav.getLayoutParams();
         FrameLayout.LayoutParams cl = (FrameLayout.LayoutParams) content.getLayoutParams();
-        if (fab != null && tablet() && !land()) {
-            FrameLayout.LayoutParams fl = (FrameLayout.LayoutParams) fab.getLayoutParams();
-            fl.setMargins(dp(18), 0, dp(18), dp(24)); fab.setLayoutParams(fl);
-        }
         if (rail()) {
             nav.setOrientation(LinearLayout.VERTICAL);
             nav.setGravity(Gravity.CENTER);
@@ -160,22 +154,6 @@ public class MainActivity extends Activity {
         FrameLayout.LayoutParams nl = new FrameLayout.LayoutParams(-1, dp(68), Gravity.BOTTOM);
         nl.setMargins(dp(14), 0, dp(14), dp(12));
         frame.addView(nav, nl);
-
-        LinearLayout f = new LinearLayout(this);
-        f.setGravity(Gravity.CENTER_VERTICAL);
-        f.setBackground(U.round(U.GOLD, 28, this));
-        f.setElevation(dp(6));
-        f.setPaddingRelative(dp(22), 0, dp(16), 0);
-        f.addView(U.icon(this, R.drawable.ic_add, U.ON_GOLD, 28, 0, 0));
-        TextView ft = new TextView(this);
-        ft.setText(U.s(R.string.s038)); ft.setTextColor(U.ON_GOLD); ft.setTextSize(16); ft.setTypeface(Typeface.DEFAULT_BOLD);
-        ft.setPaddingRelative(0, 0, dp(8), 0);
-        f.addView(ft);
-        f.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { addDialog(); } });
-        FrameLayout.LayoutParams fl = new FrameLayout.LayoutParams(-2, dp(56), Gravity.BOTTOM | Gravity.END);
-        fl.setMargins(dp(18), 0, dp(18), dp(92));
-        frame.addView(f, fl);
-        fab = f;
 
         setContentView(frame);
         U.rtl(getWindow().getDecorView());
@@ -248,8 +226,6 @@ public class MainActivity extends Activity {
             body.setAlpha(0f); body.setTranslationY(dp(10));
             body.animate().alpha(1f).translationY(0).setDuration(200).setInterpolator(new android.view.animation.DecelerateInterpolator()).start();
         }
-        boolean showFab = false;
-        fab.setVisibility(showFab ? View.VISIBLE : View.GONE);
     }
 
     interface HdrMaker { View make(); }
@@ -272,8 +248,6 @@ public class MainActivity extends Activity {
         if (v instanceof ViewGroup) { ViewGroup g = (ViewGroup) v; for (int i = 0; i < g.getChildCount(); i++) { View r = findScroller(g.getChildAt(i)); if (r != null) return r; } }
         return null;
     }
-
-    private void refresh() { render(); }
 
     // ---------- common pieces ----------
     private View hdr(String title, View startV, View endV) {
@@ -388,6 +362,11 @@ public class MainActivity extends Activity {
     private void removeBook(Db.Book b) {
         if (b == null) return;
         db.removeBook(b.id);
+        // the read grant taken when the book was added belongs to that book only: drop it, so the app does not
+        // keep permissions for books the user removed (a tree-imported book has no grant of its own: ignored)
+        if (b.uri != null && b.uri.startsWith("content:")) {
+            try { getContentResolver().releasePersistableUriPermission(Uri.parse(b.uri), Intent.FLAG_GRANT_READ_URI_PERMISSION); } catch (Exception e) { }
+        }
         if (b.cover != null) new File(b.cover).delete();
         // delete only the copy this app made; never a file the user owns elsewhere
         try {
@@ -741,16 +720,6 @@ public class MainActivity extends Activity {
         return h;
     }
 
-    private View padEdit(EditText et) {
-        et.setBackground(U.round(U.CARD, 18, this));
-        et.setPadding(dp(16), dp(12), dp(16), dp(12));
-        et.setTextColor(U.INK); et.setHintTextColor(U.MUTED);
-        FrameLayout w = new FrameLayout(this);
-        w.setPadding(dp(22), dp(8), dp(22), dp(4));
-        w.addView(et, new FrameLayout.LayoutParams(-1, -2));
-        return w;
-    }
-
     private void loadSpread(final Db.Book b, final int li, final int ri, final OpenBookView obv) {
         final File cd = new File(getFilesDir(), "covers"); cd.mkdirs();
         final File lf = new File(cd, "pg_" + b.id + "_" + li + ".jpg"), rf = new File(cd, "pg_" + b.id + "_" + ri + ".jpg");
@@ -958,7 +927,7 @@ public class MainActivity extends Activity {
         if (withName) {
             et.setHint(U.s(R.string.s163)); et.setSingleLine(true); et.setText(name);
             et.setTextDirection(View.TEXT_DIRECTION_ANY_RTL);
-            outer.addView(padEdit(et), new LinearLayout.LayoutParams(-1, -2));
+            outer.addView(U.padEdit(this, et), new LinearLayout.LayoutParams(-1, -2));
         }
         final TextView lab = new TextView(this);
         lab.setTextSize(13); lab.setGravity(Gravity.START); lab.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
@@ -1110,6 +1079,7 @@ public class MainActivity extends Activity {
             public void afterTextChanged(Editable e) {
                 query = e.toString();
                 holder.removeAllViews();
+                selRefresh.clear();   // the hooks of the grid just removed point at a detached view
                 holder.addView(bookGrid(filtered(), U.s(R.string.s169)));
             }
         });
@@ -1459,7 +1429,7 @@ public class MainActivity extends Activity {
                 if (which == 0) {
                     final EditText et = new EditText(MainActivity.this);
                     et.setText(nm); et.setSingleLine(true); et.setTextDirection(View.TEXT_DIRECTION_ANY_RTL);
-                    show(dlg().setTitle(U.s(R.string.s201)).setView(padEdit(et))
+                    show(dlg().setTitle(U.s(R.string.s201)).setView(U.padEdit(MainActivity.this, et))
                             .setPositiveButton(U.s(R.string.s165), new DialogInterface.OnClickListener() { @Override public void onClick(DialogInterface d2, int w) {
                                 String n = et.getText().toString().trim();
                                 if (!n.isEmpty()) { db.renameShelf(id, n); render(); }
@@ -1486,7 +1456,7 @@ public class MainActivity extends Activity {
                 else if (which == 3) {
                     final EditText et = new EditText(MainActivity.this);
                     et.setText(b.name); et.setTextDirection(View.TEXT_DIRECTION_ANY_RTL);
-                    show(dlg().setTitle(U.s(R.string.s215)).setView(padEdit(et))
+                    show(dlg().setTitle(U.s(R.string.s215)).setView(U.padEdit(MainActivity.this, et))
                             .setPositiveButton(U.s(R.string.s165), new DialogInterface.OnClickListener() { @Override public void onClick(DialogInterface d2, int w) {
                                 String n = et.getText().toString().trim();
                                 if (!n.isEmpty()) { db.rename(b.id, n); render(); }
@@ -1829,7 +1799,7 @@ public class MainActivity extends Activity {
                 copied = f;
                 try (InputStream in = getContentResolver().openInputStream(u); OutputStream out = new FileOutputStream(f)) {
                     byte[] buf = new byte[65536]; int r;
-                    while ((r = in.read(buf)) > 0) out.write(buf, 0, r);
+                    while ((r = in.read(buf)) != -1) out.write(buf, 0, r);   // != -1: a provider may return 0 and then more bytes
                 }
                 u = Uri.fromFile(f); copied = f;
                 long ex2 = db.findByUri(u.toString());

@@ -158,7 +158,8 @@ public class StatsActivity extends Activity {
         float[] mv = new float[12]; int yp = 0, ysecs = 0, ydays = 0;
         for (Db.Day d : all) {
             if (!d.day.startsWith(year + "-")) continue;
-            int mo = Integer.parseInt(d.day.substring(5, 7)) - 1;
+            int mo = Days.month(d.day);
+            if (mo < 0) continue;   // a day that is not a real date cannot be placed on the chart
             mv[mo] += metric == 0 ? d.pages : d.secs / 60f;
             yp += d.pages; ysecs += d.secs; if (d.pages > 0 || d.secs >= 60) ydays++;
         }

@@ -98,7 +98,7 @@ final class Backup {
         ByteArrayOutputStream bo = new ByteArrayOutputStream();
         try (InputStream in = c.getContentResolver().openInputStream(uri)) {
             byte[] buf = new byte[8192]; int r;
-            while ((r = in.read(buf)) > 0) bo.write(buf, 0, r);
+            while ((r = in.read(buf)) != -1) bo.write(buf, 0, r);
         }
         JSONObject root = new JSONObject(bo.toString("UTF-8"));
         if (!"qari-reading-data".equals(root.optString("app"))) throw new Exception("bad");
@@ -194,8 +194,10 @@ final class Backup {
             JSONArray lg = root.optJSONArray("log");
             if (lg != null) for (int i = 0; i < lg.length(); i++) {
                 JSONObject d = lg.optJSONObject(i);
-                if (d == null || d.optString("day", "").length() != 10) continue;
-                db.mergeLog(d.optString("day"), Math.max(0, d.optInt("secs", 0)), Math.max(0, d.optInt("pages", 0)));
+                if (d == null) continue;
+                String day = d.optString("day", "");
+                if (!Days.valid(day)) continue;   // never import a day that is not a real date
+                db.mergeLog(day, Math.max(0, d.optInt("secs", 0)), Math.max(0, d.optInt("pages", 0)));
             }
             JSONObject g = root.optJSONObject("goal");
             if (g != null) Warm.prefs(c).edit().putInt("goalType", clamp(g.optInt("type", 0), 0, 1)).putInt("goalPages", clamp(g.optInt("pages", 10), 1, 9999)).putInt("goalMinutes", clamp(g.optInt("minutes", 15), 1, 9999)).apply();

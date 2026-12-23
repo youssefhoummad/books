@@ -12,6 +12,9 @@ jobs:
       - name: Language logic unit test (plain JVM)
         run: |
           mkdir -p /tmp/ut && javac -d /tmp/ut src/com/temzit/books/Lang.java tests/unit/LangTest.java && java -cp /tmp/ut com.temzit.books.LangTest
+      - name: Reading-log day validation unit test (plain JVM)
+        run: |
+          mkdir -p /tmp/ut2 && javac -d /tmp/ut2 src/com/temzit/books/Days.java tests/unit/DaysTest.java && java -cp /tmp/ut2 com.temzit.books.DaysTest
   build:
     runs-on: ubuntu-latest
     steps:

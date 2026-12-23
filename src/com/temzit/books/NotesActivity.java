@@ -160,7 +160,7 @@ public class NotesActivity extends Activity {
 
     private String when(long ts) { return new SimpleDateFormat("d/M/yyyy", Locale.US).format(new java.util.Date(ts)); }
 
-    private View rowShell(int accent) {
+    private View rowShell() {
         LinearLayout r = new LinearLayout(this);
         r.setGravity(Gravity.CENTER_VERTICAL);
         r.setBackground(U.round(U.CARD, 22, this));
@@ -172,7 +172,7 @@ public class NotesActivity extends Activity {
     }
 
     private View annotRow(final Db.Annot a) {
-        LinearLayout r = (LinearLayout) rowShell(a.color);
+        LinearLayout r = (LinearLayout) rowShell();
         ImageView th = new ImageView(this);
         th.setScaleType(ImageView.ScaleType.CENTER_CROP);
         GradientDrawable g = new GradientDrawable(); g.setColor(U.PLACEHOLDER); g.setCornerRadius(dp(8));
@@ -180,7 +180,7 @@ public class NotesActivity extends Activity {
         U.clipRound(th, 10);
         r.setMinimumHeight(dp(92));
         r.addView(th, new LinearLayout.LayoutParams(dp(96), dp(72)));
-        loadThumb(th, a.book, a.page, a.x0, a.y0, a.x1, a.y1, 420, false);
+        loadThumb(th, a.book, a.page, a.x0, a.y0, a.x1, a.y1, 420);
         LinearLayout tx = new LinearLayout(this);
         tx.setOrientation(LinearLayout.VERTICAL);
         LinearLayout top = new LinearLayout(this);
@@ -205,7 +205,7 @@ public class NotesActivity extends Activity {
         r.addView(tx, tp);
         ImageView del = U.icon(this, R.drawable.ic_delete, U.MUTED, 40, 9, 0);
         del.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) {
-            confirm(U.s(R.string.s259), new Runnable() { public void run() { db.deleteAnnot(a.id); fill(); } }); } });
+            confirm(U.s(R.string.s259), new Runnable() { public void run() { db.deleteAnnot(a.id); Backup.auto(NotesActivity.this, db); fill(); } }); } });
         r.addView(del);
         r.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { jump(a.book, a.page); } });
         return swipe(r, new Runnable() { public void run() {
@@ -216,7 +216,7 @@ public class NotesActivity extends Activity {
     }
 
     private View markRow(final Db.Mark m) {
-        LinearLayout r = (LinearLayout) rowShell(0);
+        LinearLayout r = (LinearLayout) rowShell();
         ImageView th = new ImageView(this);
         th.setScaleType(ImageView.ScaleType.CENTER_CROP);
         GradientDrawable g = new GradientDrawable(); g.setColor(U.PLACEHOLDER); g.setCornerRadius(dp(8));
@@ -224,7 +224,7 @@ public class NotesActivity extends Activity {
         U.clipRound(th, 10);
         r.setMinimumHeight(dp(92));
         r.addView(th, new LinearLayout.LayoutParams(dp(52), dp(72)));
-        loadThumb(th, m.book, m.page, 0, 0, 1, 1, 260, false);
+        loadThumb(th, m.book, m.page, 0, 0, 1, 1, 260);
         LinearLayout tx = new LinearLayout(this);
         tx.setOrientation(LinearLayout.VERTICAL);
         TextView a = new TextView(this);
@@ -241,7 +241,7 @@ public class NotesActivity extends Activity {
         r.addView(ed);
         ImageView del = U.icon(this, R.drawable.ic_delete, U.MUTED, 40, 9, 0);
         del.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) {
-            confirm(U.s(R.string.s263), new Runnable() { public void run() { db.removeBookmarkId(m.id); fill(); } }); } });
+            confirm(U.s(R.string.s263), new Runnable() { public void run() { db.removeBookmarkId(m.id); Backup.auto(NotesActivity.this, db); fill(); } }); } });
         r.addView(del);
         r.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { jump(m.book, m.page); } });
         return swipe(r, new Runnable() { public void run() {
@@ -375,7 +375,7 @@ public class NotesActivity extends Activity {
     }
 
     /** shows a cached thumbnail at once; otherwise renders (or reads the disk cache) in the background */
-    private void loadThumb(final ImageView iv, final long book, final int page, final float x0, final float y0, final float x1, final float y1, final int px, final boolean fit) {
+    private void loadThumb(final ImageView iv, final long book, final int page, final float x0, final float y0, final float x1, final float y1, final int px) {
         final String key = thumbKey(book, page, x0, y0, x1, y1, px);
         Bitmap hit = MEM.get(key);
         if (hit != null) { iv.setImageBitmap(hit); return; }

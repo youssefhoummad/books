@@ -276,7 +276,7 @@ final class ExportHelper {
                             ParcelFileDescriptor pfd = ReaderActivity.open(a, b.uri);
                             try (FileInputStream in = new FileInputStream(pfd.getFileDescriptor()); OutputStream os = cr.openOutputStream(out, "wt")) {
                                 byte[] buf = new byte[65536]; int r;
-                                while ((r = in.read(buf)) > 0) { os.write(buf, 0, r); if (cancel) throw new PdfExport.Cancelled(); }
+                                while ((r = in.read(buf)) != -1) { os.write(buf, 0, r); if (cancel) throw new PdfExport.Cancelled(); }
                             } finally { try { pfd.close(); } catch (Exception ignore) { } }
                         } else {
                             final PdfExport.Progress pr = new PdfExport.Progress() {

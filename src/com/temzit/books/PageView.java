@@ -31,7 +31,6 @@ class PageView extends View {
     private final ExecutorService exec;
     private final int count;
     private final float[] aspect;      // height / width per page
-    private final boolean[] known;
     private float[] start;             // base start per visual slot (length count + 1)
     private float[] size;              // base main-axis size per slot
     private float baseTotal;
@@ -66,7 +65,7 @@ class PageView extends View {
     PageView(Context c, PdfRenderer renderer, ExecutorService exec, int count, int startPage) {
         super(c);
         this.renderer = renderer; this.exec = exec; this.count = count; this.startPage = startPage;
-        aspect = new float[count]; known = new boolean[count];
+        aspect = new float[count];
         gap = U.dp(c, 10);
         long mem = Runtime.getRuntime().maxMemory() / 3;
         final int cap = (int) Math.min(mem, 140L * 1024 * 1024);
@@ -191,7 +190,7 @@ class PageView extends View {
                 boolean changed = false;
                 for (int i = from; i < to; i++) {
                     if (Math.abs(aspect[i] - tmp[i - from]) > 0.001f) changed = true;
-                    aspect[i] = tmp[i - from]; known[i] = true;
+                    aspect[i] = tmp[i - from];
                 }
                 if (from == 0) { for (int i = to; i < count; i++) aspect[i] = aspect[0]; }
                 if (changed && vw > 0) relayoutKeepingAnchor();
