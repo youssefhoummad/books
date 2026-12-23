@@ -218,26 +218,35 @@ STATS_BTN = {'en': 'Statistics', 'ar': 'الإحصاءات'}
 STATS_TITLE = {'en': 'Reading statistics', 'ar': 'إحصاءات القراءة'}
 def stats_run(lang):
     tag = f'{dev}-stats-{lang}'
+    SETTINGS_MARK = {'en': 'Appearance', 'ar': 'المظهر'}
     sh('shell', 'settings', 'put', 'system', 'user_rotation', '0'); sh('shell', 'wm', 'user-rotation', 'lock', '0'); sh('shell', 'am', 'force-stop', PKG)
     ra('echo \'<?xml version="1.0" encoding="utf-8" standalone="yes" ?><map><boolean name="intro_done" value="true" /><int name="lang" value="%d" /></map>\' > shared_prefs/reader.xml' % (0 if lang == 'ar' else 1))
     r0 = ra("sqlite3 databases/qari.db \"DELETE FROM reading_log; INSERT INTO reading_log(day,secs,pages) VALUES ('2026-13-05',900,12),('2026-00-09',60,1);\"")
     check(r0.returncode == 0, f'{tag}: test setup: impossible reading-log days written ({(r0.stderr or r0.stdout).strip()[:80]})')
-    sh('shell', 'am', 'start', '-a', 'android.intent.action.MAIN', '-c', 'android.intent.category.LAUNCHER', '-n', PKG + '/.MainActivity'); wait_focus(PKG, 60)
-    wait_for(lambda r: all(find(r, t) for t in NAV[lang]), f'{out}/tmp.xml', 40)
-    tap(dump(f'{out}/tmp.xml'), NAV[lang][3]); time.sleep(2)
+    def open_settings():
+        """From the home screen: tap the settings tab and wait until the settings page is really showing."""
+        sh('shell', 'am', 'start', '-a', 'android.intent.action.MAIN', '-c', 'android.intent.category.LAUNCHER', '-n', PKG + '/.MainActivity')
+        wait_focus(PKG, 60)
+        if not wait_for(lambda r: all(find(r, t) for t in NAV[lang]), f'{out}/tmp.xml', 40): return False
+        tap(dump(f'{out}/tmp.xml'), NAV[lang][3])
+        wait_for(lambda r: find(r, SETTINGS_MARK[lang]) is not None, f'{out}/tmp.xml', 30)
+        return find(dump(f'{out}/tmp.xml'), SETTINGS_MARK[lang]) is not None
+    ok = open_settings()
+    if not ok: ok = open_settings()   # a tap during the first frame can land on the wrong tab: try once more
+    check(ok, f'{tag}: the settings page opened')
+    if not ok: return
     r = dump(f'{out}/{tag}-1-settings.xml')
     W = max(n['x2'] for n in nodes(r)); H = max(n['y2'] for n in nodes(r))
-    for _k in range(8):
+    for _k in range(10):
         if find(dump(f'{out}/tmp.xml'), STATS_BTN[lang]): break
         sh('shell', 'input', 'swipe', str(W // 2), str(int(H * 0.75)), str(W // 2), str(int(H * 0.3)), '300'); time.sleep(1)
     if not tap(dump(f'{out}/tmp.xml'), STATS_BTN[lang]):
         check(False, f'{tag}: the {STATS_BTN[lang]} button was not found in Settings'); return
-    time.sleep(3)
-    r = wait_for(lambda r: find(r, STATS_TITLE[lang]) is not None, f'{out}/tmp.xml', 20)
+    r = wait_for(lambda r: find(r, STATS_TITLE[lang]) is not None, f'{out}/tmp.xml', 25)
     shot(f'{out}/{tag}-2-statistics.png'); dump(f'{out}/{tag}-2-statistics.xml')
-    alive = PKG in sh('shell', 'dumpsys', 'window').split('mCurrentFocus', 1)[-1][:200]
-    check(alive and find(r, STATS_TITLE[lang]) is not None,
-          f'{tag}: the statistics screen opens with a damaged reading-log day (app alive={alive}, title={find(r, STATS_TITLE[lang]) is not None})')
+    pid = sh('shell', 'pidof', PKG).strip()   # the process must still be there: a crash takes it away
+    check(pid != '' and find(r, STATS_TITLE[lang]) is not None,
+          f'{tag}: the statistics screen opens with a damaged reading-log day (process {pid or "gone"}, title={find(r, STATS_TITLE[lang]) is not None})')
     check(find(r, {'en': 'This week', 'ar': 'هذا الأسبوع'}[lang]) is not None, f'{tag}: the weekly card is rendered')
     sh('shell', 'am', 'force-stop', PKG)
 stats_run('en')
