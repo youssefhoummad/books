@@ -212,6 +212,36 @@ def mixed_run(lang, name):
         same = abs(nm['x1'] - cnt['x1']) < 40 if lang == 'en' else abs(nm['x2'] - cnt['x2']) < 40
         check(same, f'{tag}: shelf name and its book count share the {edge} (start) edge: name x={nm["x1"]}..{nm["x2"]}, count x={cnt["x1"]}..{cnt["x2"]}')
     sh('shell', 'am', 'force-stop', PKG)
+# statistics: a reading-log day with an impossible month (what a hand-edited or damaged backup can carry)
+# must not crash the screen
+STATS_BTN = {'en': 'Statistics', 'ar': 'الإحصاءات'}
+STATS_TITLE = {'en': 'Reading statistics', 'ar': 'إحصاءات القراءة'}
+def stats_run(lang):
+    tag = f'{dev}-stats-{lang}'
+    sh('shell', 'settings', 'put', 'system', 'user_rotation', '0'); sh('shell', 'wm', 'user-rotation', 'lock', '0'); sh('shell', 'am', 'force-stop', PKG)
+    ra('echo \'<?xml version="1.0" encoding="utf-8" standalone="yes" ?><map><boolean name="intro_done" value="true" /><int name="lang" value="%d" /></map>\' > shared_prefs/reader.xml' % (0 if lang == 'ar' else 1))
+    r0 = ra("sqlite3 databases/qari.db \"DELETE FROM reading_log; INSERT INTO reading_log(day,secs,pages) VALUES ('2026-13-05',900,12),('2026-00-09',60,1);\"")
+    check(r0.returncode == 0, f'{tag}: test setup: impossible reading-log days written ({(r0.stderr or r0.stdout).strip()[:80]})')
+    sh('shell', 'am', 'start', '-a', 'android.intent.action.MAIN', '-c', 'android.intent.category.LAUNCHER', '-n', PKG + '/.MainActivity'); wait_focus(PKG, 60)
+    wait_for(lambda r: all(find(r, t) for t in NAV[lang]), f'{out}/tmp.xml', 40)
+    tap(dump(f'{out}/tmp.xml'), NAV[lang][3]); time.sleep(2)
+    r = dump(f'{out}/{tag}-1-settings.xml')
+    W = max(n['x2'] for n in nodes(r)); H = max(n['y2'] for n in nodes(r))
+    for _k in range(8):
+        if find(dump(f'{out}/tmp.xml'), STATS_BTN[lang]): break
+        sh('shell', 'input', 'swipe', str(W // 2), str(int(H * 0.75)), str(W // 2), str(int(H * 0.3)), '300'); time.sleep(1)
+    if not tap(dump(f'{out}/tmp.xml'), STATS_BTN[lang]):
+        check(False, f'{tag}: the {STATS_BTN[lang]} button was not found in Settings'); return
+    time.sleep(3)
+    r = wait_for(lambda r: find(r, STATS_TITLE[lang]) is not None, f'{out}/tmp.xml', 20)
+    shot(f'{out}/{tag}-2-statistics.png'); dump(f'{out}/{tag}-2-statistics.xml')
+    alive = PKG in sh('shell', 'dumpsys', 'window').split('mCurrentFocus', 1)[-1][:200]
+    check(alive and find(r, STATS_TITLE[lang]) is not None,
+          f'{tag}: the statistics screen opens with a damaged reading-log day (app alive={alive}, title={find(r, STATS_TITLE[lang]) is not None})')
+    check(find(r, {'en': 'This week', 'ar': 'هذا الأسبوع'}[lang]) is not None, f'{tag}: the weekly card is rendered')
+    sh('shell', 'am', 'force-stop', PKG)
+stats_run('en')
+stats_run('ar')
 mixed_run('en', 'اللغة العربية')
 mixed_run('ar', 'Novels')
 open(f'{out}/results.txt', 'w').write('\n'.join(res) + '\n')
